@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import { DocumentaryPhoto } from '../data/documentaryData';
+import { Language, UI_COPY } from '../data/localization';
 import { DiePipIcon } from './DiePipIcon';
 
 interface DocumentaryImageProps {
   photo: DocumentaryPhoto;
+  lang?: Language;
   darkSurface?: boolean;
   onInspect?: (photo: DocumentaryPhoto) => void;
   priority?: boolean;
@@ -13,12 +15,14 @@ interface DocumentaryImageProps {
 
 export const DocumentaryImage: React.FC<DocumentaryImageProps> = ({
   photo,
+  lang = 'th',
   darkSurface = false,
   onInspect,
   priority = false,
   className = '',
 }) => {
   const [hasError, setHasError] = useState(false);
+  const t = UI_COPY[lang].image;
 
   const aspectMap: Record<DocumentaryPhoto['aspectRatio'], string> = {
     '16:9': 'aspect-video',
@@ -66,7 +70,7 @@ export const DocumentaryImage: React.FC<DocumentaryImageProps> = ({
             />
           ) : (
             <div
-              className={`w-full h-full flex flex-col justify-between p-6 sm:p-8 ${
+              className={`w-full h-full flex flex-col justify-between p-5 sm:p-8 ${
                 darkSurface
                   ? 'bg-[#161411] text-[#EAE3D5]'
                   : 'bg-[#F4EFE6] text-[#1C1915]'
@@ -98,7 +102,7 @@ export const DocumentaryImage: React.FC<DocumentaryImageProps> = ({
 
               <div className="pt-3 border-t border-current/15 flex items-center justify-between font-archive-mono text-[11px] opacity-80">
                 <span>{photo.location}</span>
-                <span>DICE · SONRAY MUSIC</span>
+                <span>{t.fallbackBadge}</span>
               </div>
             </div>
           )}
@@ -107,17 +111,17 @@ export const DocumentaryImage: React.FC<DocumentaryImageProps> = ({
             <button
               type="button"
               onClick={() => onInspect(photo)}
-              aria-label={`ขยายดูภาพ ${photo.title}`}
-              className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-normal bg-[#1C1915]/90 text-[#F4EFE6] border border-[#5B5346] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 hover:bg-[#7A241A] cursor-pointer whitespace-nowrap"
+              aria-label={`${t.expandAriaPrefix} ${photo.title}`}
+              className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[36px] text-xs font-normal bg-[#1C1915]/90 text-[#F4EFE6] border border-[#5B5346] opacity-95 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 hover:bg-[#7A241A] cursor-pointer whitespace-nowrap"
             >
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>ขยายภาพ</span>
+              <span>{t.expandBtn}</span>
             </button>
           )}
         </div>
       </div>
 
-      <figcaption className="mt-2.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+      <figcaption className="mt-2.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-2">
         <p
           className={`text-xs sm:text-[13px] italic leading-relaxed ${
             darkSurface ? 'text-[#BEB6A6]' : 'text-[#524C42]'

@@ -1,13 +1,24 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Check } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Globe,
+  Menu,
+  X,
+} from 'lucide-react';
 import {
   DieFace,
-  DOCUMENTARY_CHAPTERS,
-  DOCUMENTARY_PHOTOS,
   DocumentaryChapter,
-  DocumentaryPhoto,
   OFFICIAL_ASSETS,
 } from './data/documentaryData';
+import {
+  getDocumentaryChapters,
+  getDocumentaryPhotos,
+  Language,
+  UI_COPY,
+} from './data/localization';
 import { CodexChapterDivider, CodexFolioHeader } from './components/CodexOrnament';
 import { DiePipIcon } from './components/DiePipIcon';
 import { DocumentaryImage } from './components/DocumentaryImage';
@@ -31,8 +42,23 @@ interface ReflectionNote {
 const INITIAL_REFLECTIONS: ReflectionNote[] = [];
 
 const STORAGE_KEY = 'dice-codex-prize-notes-v4';
+const LANG_STORAGE_KEY = 'dice-codex-lang-v1';
 
 export default function App() {
+  const [lang, setLang] = useState<Language>(() => {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === 'en' || saved === 'th') return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return 'th';
+  });
+
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
   const [activePage, setActivePage] = useState<'codex' | 'song-meanings'>(() =>
     typeof window !== 'undefined' && window.location.hash === '#song-meanings'
       ? 'song-meanings'
@@ -44,9 +70,7 @@ export default function App() {
   const [photoFilter, setPhotoFilter] = useState<
     'all' | 'official' | 'identity' | 'concert'
   >('all');
-  const [lightboxPhoto, setLightboxPhoto] = useState<DocumentaryPhoto | null>(
-    null
-  );
+  const [lightboxPhotoId, setLightboxPhotoId] = useState<string | null>(null);
 
   const [reflections, setReflections] = useState<ReflectionNote[]>(() => {
     try {
@@ -64,6 +88,20 @@ export default function App() {
   const [messageInput, setMessageInput] = useState('');
   const [formSavedNotice, setFormSavedNotice] = useState(false);
 
+  const t = UI_COPY[lang];
+  const chapters = useMemo(() => getDocumentaryChapters(lang), [lang]);
+  const photos = useMemo(() => getDocumentaryPhotos(lang), [lang]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage errors
+    }
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+  }, [lang, t.pageTitle]);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(reflections));
@@ -71,6 +109,27 @@ export default function App() {
       // Ignore storage errors
     }
   }, [reflections]);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        langMenuRef.current &&
+        !langMenuRef.current.contains(e.target as Node)
+      ) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLangMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [langMenuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -81,7 +140,7 @@ export default function App() {
       setScrollProgress(progress);
 
       let current: DieFace = 1;
-      for (const ch of DOCUMENTARY_CHAPTERS) {
+      for (const ch of chapters) {
         const el = document.getElementById(ch.id);
         if (el) {
           const rect = el.getBoundingClientRect();
@@ -109,7 +168,7 @@ export default function App() {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('hashchange', handleHashChange);
     };
-  }, []);
+  }, [chapters]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -119,6 +178,7 @@ export default function App() {
   };
 
   const openSongMeaningsPage = () => {
+    setMobileMenuOpen(false);
     setActivePage('song-meanings');
     if (window.location.hash !== '#song-meanings') {
       window.history.pushState(null, '', '#song-meanings');
@@ -127,6 +187,7 @@ export default function App() {
   };
 
   const openCodexSection = (sectionId?: string) => {
+    setMobileMenuOpen(false);
     if (activePage !== 'codex') {
       setActivePage('codex');
       if (sectionId) {
@@ -152,24 +213,32 @@ export default function App() {
   };
 
   const handleJumpToFace = (face: DieFace) => {
-    const found = DOCUMENTARY_CHAPTERS.find((c) => c.face === face);
+    const found = chapters.find((c) => c.face === face);
     if (found) handleSelectChapter(found);
   };
 
   const filteredPhotos = useMemo(() => {
-    if (photoFilter === 'all') return DOCUMENTARY_PHOTOS;
-    return DOCUMENTARY_PHOTOS.filter((p) => p.category === photoFilter);
-  }, [photoFilter]);
+    if (photoFilter === 'all') return photos;
+    return photos.filter((p) => p.category === photoFilter);
+  }, [photoFilter, photos]);
+
+  const lightboxPhoto = useMemo(
+    () =>
+      lightboxPhotoId
+        ? photos.find((p) => p.id === lightboxPhotoId) ?? null
+        : null,
+    [lightboxPhotoId, photos]
+  );
 
   const handleLightboxNav = (direction: 'prev' | 'next') => {
-    if (!lightboxPhoto) return;
-    const index = DOCUMENTARY_PHOTOS.findIndex((p) => p.id === lightboxPhoto.id);
+    if (!lightboxPhotoId) return;
+    const index = photos.findIndex((p) => p.id === lightboxPhotoId);
     if (index === -1) return;
     const nextIdx =
       direction === 'next'
-        ? (index + 1) % DOCUMENTARY_PHOTOS.length
-        : (index - 1 + DOCUMENTARY_PHOTOS.length) % DOCUMENTARY_PHOTOS.length;
-    setLightboxPhoto(DOCUMENTARY_PHOTOS[nextIdx]);
+        ? (index + 1) % photos.length
+        : (index - 1 + photos.length) % photos.length;
+    setLightboxPhotoId(photos[nextIdx].id);
   };
 
   const handleSubmitReflection = (e: React.FormEvent) => {
@@ -179,9 +248,9 @@ export default function App() {
 
     const newNote: ReflectionNote = {
       id: `note-${Date.now()}`,
-      author: authorInput.trim() || 'ผู้เข้าชม',
+      author: authorInput.trim() || t.guestbook.defaultAuthor,
       message: trimmedMessage,
-      createdAt: 'บันทึกใหม่',
+      createdAt: t.guestbook.newEntryTime,
     };
 
     setReflections((prev) => [newNote, ...prev]);
@@ -191,13 +260,18 @@ export default function App() {
     window.setTimeout(() => setFormSavedNotice(false), 3000);
   };
 
-  const heroGroupPhoto = DOCUMENTARY_PHOTOS[0];
+  const handleSelectLanguage = (nextLang: Language) => {
+    setLang(nextLang);
+    setLangMenuOpen(false);
+  };
+
+  const heroGroupPhoto = photos[0];
 
   return (
-    <div className="min-h-screen flex flex-col codex-parchment-bg text-[#1C1915]">
+    <div className="min-h-screen flex flex-col codex-parchment-bg text-[#1C1915] overflow-x-clip">
       {/* TOP BAR */}
       <header className="sticky top-0 z-40 bg-[#EFE8D8]/95 backdrop-blur-sm border-b border-[#B7AA92]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-[68px] sm:h-20 flex items-center justify-between gap-2 sm:gap-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Zone 1: Brand Mark */}
           <a
             href="#prologue"
@@ -206,19 +280,19 @@ export default function App() {
               openCodexSection('prologue');
             }}
             className="shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A241A]"
-            aria-label="PRIZE FOR DICE | DOCUMENTARY — กลับหน้าปฐมบท"
+            aria-label={t.header.brandAria}
           >
             <img
               src={OFFICIAL_ASSETS.siteLogoBlack}
               alt="PRIZE FOR DICE | DOCUMENTARY"
-              className="h-7 sm:h-11 lg:h-12 w-auto block"
+              className="h-8 sm:h-11 lg:h-12 w-auto max-w-[165px] sm:max-w-none object-contain block"
             />
           </a>
 
-          {/* Zone 2: Concise Navigation Links */}
+          {/* Zone 2: Desktop Concise Navigation Links */}
           <nav
-            aria-label="หมวดหมู่หลัก"
-            className="hidden lg:flex items-center gap-5 text-sm font-normal text-[#524C42]"
+            aria-label={t.header.navAria}
+            className="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-normal text-[#524C42]"
           >
             <a
               href="#prologue"
@@ -228,7 +302,7 @@ export default function App() {
               }}
               className="hover:text-[#7A241A] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              ปฐมบท
+              {t.header.prologue}
             </a>
             <a
               href="#chronicle"
@@ -238,7 +312,7 @@ export default function App() {
               }}
               className="hover:text-[#7A241A] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              เนื้อหา 6 บท
+              {t.header.chronicle}
             </a>
             <a
               href="#members"
@@ -248,7 +322,7 @@ export default function App() {
               }}
               className="hover:text-[#7A241A] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              สมาชิก
+              {t.header.members}
             </a>
             <a
               href="#singles"
@@ -258,7 +332,7 @@ export default function App() {
               }}
               className="hover:text-[#7A241A] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              เพลงและอัลบั้ม
+              {t.header.discography}
             </a>
             <a
               href="#concerts"
@@ -268,34 +342,170 @@ export default function App() {
               }}
               className="hover:text-[#7A241A] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              คอนเสิร์ตและสมุดภาพ
+              {t.header.stagesAndGallery}
             </a>
           </nav>
 
-          {/* Zone 3: Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Zone 3: Language Switcher + Actions + Mobile Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <a
               href="https://prizefordice.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-normal border border-[#1C1915] bg-[#FAF6EB] text-[#1C1915] hover:bg-[#1C1915] hover:text-[#F4EFE6] transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1 px-3 py-2 text-xs font-normal border border-[#1C1915] bg-[#FAF6EB] text-[#1C1915] hover:bg-[#1C1915] hover:text-[#F4EFE6] transition-colors whitespace-nowrap shrink-0"
             >
-              <span>กลับสู่เว็บไซต์หลัก</span>
-              <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+              <span>{t.header.mainSite}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
+
             <button
               type="button"
               onClick={openSongMeaningsPage}
-              className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-normal border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hidden md:inline-flex px-3 py-2 text-xs font-normal border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activePage === 'song-meanings'
                   ? 'bg-[#7A241A] border-[#7A241A] text-[#F4EFE6]'
                   : 'border-[#7A241A] bg-[#FAF6EB] text-[#7A241A] hover:bg-[#7A241A] hover:text-[#F4EFE6]'
               }`}
             >
-              ความหมายเพลงทั้งหมด
+              {t.header.songMeanings}
+            </button>
+
+            {/* Globe Language Selector */}
+            <div ref={langMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setLangMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={langMenuOpen}
+                aria-label={t.header.languageSelectorAria}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[40px] sm:min-h-[36px] text-xs font-medium border border-[#B7AA92] bg-[#FAF6EB] text-[#1C1915] hover:border-[#7A241A] hover:text-[#7A241A] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="font-archive-mono uppercase tracking-wider text-[11px]">
+                  {lang}
+                </span>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform duration-150 ${
+                    langMenuOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {langMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label={t.header.languageMenuAria}
+                  className="absolute right-0 mt-1.5 w-44 bg-[#FAF6EB] border border-[#B7AA92] shadow-lg py-1 z-50"
+                >
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={lang === 'th'}
+                    onClick={() => handleSelectLanguage('th')}
+                    className={`w-full px-3.5 py-2.5 min-h-[42px] text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      lang === 'th'
+                        ? 'bg-[#EFE8D8] text-[#7A241A] font-medium'
+                        : 'text-[#1C1915] hover:bg-[#EFE8D8]/70'
+                    }`}
+                  >
+                    <span>{t.header.langThai} (TH)</span>
+                    {lang === 'th' && (
+                      <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={lang === 'en'}
+                    onClick={() => handleSelectLanguage('en')}
+                    className={`w-full px-3.5 py-2.5 min-h-[42px] text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      lang === 'en'
+                        ? 'bg-[#EFE8D8] text-[#7A241A] font-medium'
+                        : 'text-[#1C1915] hover:bg-[#EFE8D8]/70'
+                    }`}
+                  >
+                    <span>{t.header.langEnglish} (EN)</span>
+                    {lang === 'en' && (
+                      <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Mobile Drawer Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={
+                mobileMenuOpen ? t.header.closeMenuAria : t.header.openMenuAria
+              }
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 border border-[#B7AA92] bg-[#FAF6EB] text-[#1C1915] hover:border-[#7A241A] hover:text-[#7A241A] transition-colors cursor-pointer shrink-0"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
+
+        {/* Mobile & Tablet Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-[#CFC4AE] bg-[#FAF6EB] px-4 py-4 space-y-3 shadow-md max-h-[80vh] overflow-y-auto">
+            <nav aria-label={t.header.navAria} className="divide-y divide-[#E5DEC9]">
+              {[
+                { id: 'prologue', label: t.header.prologue },
+                { id: 'chronicle', label: t.header.chronicle },
+                { id: 'members', label: t.header.members },
+                { id: 'singles', label: t.header.discography },
+                { id: 'concerts', label: t.header.stagesAndGallery },
+              ].map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openCodexSection(item.id);
+                  }}
+                  className="flex items-center justify-between py-2.5 min-h-[44px] text-sm text-[#1C1915] hover:text-[#7A241A]"
+                >
+                  <span>{item.label}</span>
+                  <span className="font-archive-mono text-[11px] text-[#7A241A]">
+                    #
+                  </span>
+                </a>
+              ))}
+            </nav>
+
+            <div className="pt-2 border-t border-[#CFC4AE] flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={openSongMeaningsPage}
+                className={`w-full min-h-[44px] px-4 py-2.5 text-xs font-medium border text-center transition-colors cursor-pointer ${
+                  activePage === 'song-meanings'
+                    ? 'bg-[#7A241A] border-[#7A241A] text-[#F4EFE6]'
+                    : 'border-[#7A241A] bg-[#EFE8D8]/70 text-[#7A241A]'
+                }`}
+              >
+                {t.header.songMeanings}
+              </button>
+              <a
+                href="https://prizefordice.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium border border-[#1C1915] bg-[#FAF6EB] text-[#1C1915]"
+              >
+                <span>{t.footer.mainSiteBtn}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        )}
 
         <div
           className="h-[2px] w-full bg-[#D8CEB9] relative"
@@ -311,125 +521,125 @@ export default function App() {
       <main className="flex-1">
         {activePage === 'song-meanings' ? (
           <SongMeaningsPage
+            lang={lang}
             onBackToCodex={() => openCodexSection('prologue')}
           />
         ) : (
           <>
             {/* DIVISION 1: CODEX COVER FOLIO & PROLOGUE */}
-            <section id="prologue" className="scroll-mt-20 py-10 lg:py-16">
-              <div className="max-w-[1160px] mx-auto px-6">
-                <div className="codex-double-frame bg-[#FAF6EB] p-6 sm:p-10 lg:p-14">
+            <section
+              id="prologue"
+              className="scroll-mt-20 py-6 sm:py-10 lg:py-16"
+            >
+              <div className="max-w-[1160px] mx-auto px-4 sm:px-6">
+                <div className="codex-double-frame bg-[#FAF6EB] p-4 sm:p-10 lg:p-14">
                   {/* Codex Masthead Bar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 codex-double-rule">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 pb-4 sm:pb-5 codex-double-rule">
+                    <div className="flex items-center gap-2.5 sm:gap-3">
                       <DiePipIcon face={1} size={18} variant="cinnabar" />
                       <span className="text-xs font-medium tracking-wide text-[#7A241A]">
-                        หมวดที่ 1 · หน้าปกคัมภีร์และปฐมบท
+                        {t.prologue.sectionTag}
                       </span>
                     </div>
                     <span className="font-archive-mono text-[11px] text-[#5E5446]">
-                      หน้าคัมภีร์ที่ ๑ · SONRAY MUSIC · พ.ศ. 2567–2569
+                      {t.prologue.folioSpan}
                     </span>
                   </div>
 
                   {/* Codex Frontispiece Emblem */}
-                  <div className="mt-8 pb-8 border-b border-[#D8CEB9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="mt-6 sm:mt-8 pb-6 sm:pb-8 border-b border-[#D8CEB9] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                     <img
                       src={OFFICIAL_ASSETS.siteLogoBlack}
                       alt="PRIZE FOR DICE | DOCUMENTARY"
-                      className="h-14 sm:h-20 lg:h-24 w-auto self-start block"
+                      className="h-11 sm:h-20 lg:h-24 w-auto self-start block"
                     />
                     <p className="font-archive-mono text-xs text-[#5E5446]">
-                      จดหมายเหตุและสารานุกรมวง DICE ฉบับสมบูรณ์
+                      {t.prologue.frontispieceCaption}
                     </p>
                   </div>
 
-                  <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                  <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                     <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
                       <div>
-                        <h1 className="font-codex-display text-3xl sm:text-4xl lg:text-[42px] font-medium leading-[1.3] text-[#1C1915] text-balance">
-                          คัมภีร์สารคดี DICE
+                        <h1 className="font-codex-display text-2xl sm:text-4xl lg:text-[42px] font-medium leading-[1.3] text-[#1C1915] text-balance">
+                          {t.prologue.title}
                         </h1>
 
                         <p className="mt-4 text-base sm:text-lg text-[#453F35] leading-relaxed">
-                          บันทึกข้อมูลวงบอยกรุ๊ป DICE จากค่าย SONRAY MUSIC
-                          สมาชิกทั้ง 10 คน ผลงานเพลง อัลบั้ม คอนเสิร์ต
-                          และเหตุการณ์สำคัญตั้งแต่ปี 2566 ถึง 2569
+                          {t.prologue.lead}
                         </p>
 
                         <p className="mt-4 text-[15px] leading-[1.85] text-[#3E3931] first-letter:font-codex-display first-letter:text-[1.4em] first-letter:font-medium first-letter:text-[#7A241A]">
-                          ข้อมูลในเว็บไซต์นี้รวบรวมเนื้อหาสารคดี ลำดับเหตุการณ์
-                          รายนามสมาชิก และภาพบันทึกทางการที่เกี่ยวข้องกับศิลปินวง
-                          DICE เพื่อเป็นคลังอ้างอิงสำหรับผู้สนใจและแฟนคลับ PRIZE
+                          {t.prologue.body}
                         </p>
                       </div>
 
                       {/* Official Brand Logos: Original DICE, New 2026 DICE, PRIZE */}
                       <div className="pt-5 border-t border-[#D8CEB9]">
                         <p className="text-xs font-medium text-[#5E5446] mb-3">
-                          ตราประทับประจำวงและแฟนคลับอย่างเป็นทางการ
+                          {t.prologue.sealsLabel}
                         </p>
-                        <div className="grid grid-cols-3 gap-3">
-                          <div className="border border-[#B7AA92] bg-[#EFE8D8] p-2">
+                        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                          <div className="border border-[#B7AA92] bg-[#EFE8D8] p-1.5 sm:p-2">
                             <div className="aspect-square bg-black overflow-hidden">
                               <img
                                 src={OFFICIAL_ASSETS.diceLogo}
-                                alt="โลโก้ DICE เดิม"
+                                alt={t.prologue.sealOriginalAlt}
                                 referrerPolicy="no-referrer"
                                 className="w-full h-full object-contain"
                               />
                             </div>
-                            <p className="mt-2 text-center font-archive-mono text-[11px] text-[#3E3931]">
-                              DICE (2567)
+                            <p className="mt-1.5 sm:mt-2 text-center font-archive-mono text-[10px] sm:text-[11px] text-[#3E3931]">
+                              {t.prologue.sealOriginalYear}
                             </p>
                           </div>
 
-                          <div className="border border-[#B7AA92] bg-[#EFE8D8] p-2">
+                          <div className="border border-[#B7AA92] bg-[#EFE8D8] p-1.5 sm:p-2">
                             <div className="aspect-square bg-[#7B1FFF] overflow-hidden">
                               <img
                                 src={OFFICIAL_ASSETS.diceLogoNew}
-                                alt="โลโก้ DICE ใหม่ปี 2569"
+                                alt={t.prologue.sealNewAlt}
                                 referrerPolicy="no-referrer"
                                 className="w-full h-full object-contain"
                               />
                             </div>
-                            <p className="mt-2 text-center font-archive-mono text-[11px] text-[#3E3931]">
-                              DICE (2569)
+                            <p className="mt-1.5 sm:mt-2 text-center font-archive-mono text-[10px] sm:text-[11px] text-[#3E3931]">
+                              {t.prologue.sealNewYear}
                             </p>
                           </div>
 
-                          <div className="border border-[#B7AA92] bg-[#EFE8D8] p-2">
+                          <div className="border border-[#B7AA92] bg-[#EFE8D8] p-1.5 sm:p-2">
                             <div className="aspect-square bg-black overflow-hidden">
                               <img
                                 src={OFFICIAL_ASSETS.prizeLogo}
-                                alt="โลโก้ PRIZE"
+                                alt={t.prologue.sealPrizeAlt}
                                 referrerPolicy="no-referrer"
                                 className="w-full h-full object-contain"
                               />
                             </div>
-                            <p className="mt-2 text-center font-archive-mono text-[11px] text-[#3E3931]">
+                            <p className="mt-1.5 sm:mt-2 text-center font-archive-mono text-[10px] sm:text-[11px] text-[#3E3931]">
                               PRIZE
                             </p>
                           </div>
                         </div>
                       </div>
 
-                      <div className="pt-4 border-t border-[#D8CEB9] flex flex-wrap items-center gap-3">
+                      <div className="pt-4 border-t border-[#D8CEB9] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                         <button
                           type="button"
                           onClick={() => handleJumpToFace(1)}
-                          className="inline-flex items-center gap-2.5 px-6 py-2.5 text-sm font-normal bg-[#7A241A] text-[#F4EFE6] hover:bg-[#5E1B13] transition-colors cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-2.5 px-6 py-3 sm:py-2.5 min-h-[44px] text-sm font-normal bg-[#7A241A] text-[#F4EFE6] hover:bg-[#5E1B13] transition-colors cursor-pointer whitespace-nowrap"
                         >
-                          <span>เปิดอ่านบทที่ ๑</span>
+                          <span>{t.prologue.ctaReadChapterOne}</span>
                           <ArrowDown className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <a
                           href="https://prizefordice.com"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-normal border border-[#1C1915] bg-[#EFE8D8]/70 text-[#1C1915] hover:bg-[#1C1915] hover:text-[#F4EFE6] transition-colors whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 min-h-[44px] text-sm font-normal border border-[#1C1915] bg-[#EFE8D8]/70 text-[#1C1915] hover:bg-[#1C1915] hover:text-[#F4EFE6] transition-colors whitespace-nowrap"
                         >
-                          <span>กลับสู่เว็บไซต์หลัก</span>
+                          <span>{t.prologue.ctaMainSite}</span>
                           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                         </a>
                       </div>
@@ -439,48 +649,61 @@ export default function App() {
                     <div className="lg:col-span-6">
                       <DocumentaryImage
                         photo={heroGroupPhoto}
+                        lang={lang}
                         priority
-                        onInspect={setLightboxPhoto}
+                        onInspect={(p) => setLightboxPhotoId(p.id)}
                       />
                     </div>
                   </div>
 
                   {/* Codex Archival Key Facts Ledger */}
-                  <dl className="mt-10 pt-8 border-t border-[#D8CEB9] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+                  <dl className="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-[#D8CEB9] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
                     <div>
-                      <dt className="text-xs text-[#6B6356]">วันเดบิวต์</dt>
-                      <dd className="mt-1 font-codex-display text-lg font-medium text-[#1C1915] tabular-nums">
-                        19 มีนาคม 2567
+                      <dt className="text-xs text-[#6B6356]">
+                        {t.prologue.facts.debutDateLabel}
+                      </dt>
+                      <dd className="mt-1 font-codex-display text-base sm:text-lg font-medium text-[#1C1915] tabular-nums">
+                        {t.prologue.facts.debutDateValue}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#6B6356]">จำนวนสมาชิก</dt>
-                      <dd className="mt-1 font-codex-display text-lg font-medium text-[#1C1915] tabular-nums">
-                        10 คน
+                      <dt className="text-xs text-[#6B6356]">
+                        {t.prologue.facts.membersCountLabel}
+                      </dt>
+                      <dd className="mt-1 font-codex-display text-base sm:text-lg font-medium text-[#1C1915] tabular-nums">
+                        {t.prologue.facts.membersCountValue}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#6B6356]">สังกัด</dt>
-                      <dd className="mt-1 font-codex-display text-lg font-medium text-[#1C1915]">
-                        SONRAY MUSIC
+                      <dt className="text-xs text-[#6B6356]">
+                        {t.prologue.facts.labelNameLabel}
+                      </dt>
+                      <dd className="mt-1 font-codex-display text-base sm:text-lg font-medium text-[#1C1915] break-words">
+                        {t.prologue.facts.labelNameValue}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#6B6356]">ค่าย</dt>
-                      <dd className="mt-1 font-codex-display text-lg font-medium text-[#1C1915]">
-                        TADA ENTERTAINMENT
+                      <dt className="text-xs text-[#6B6356]">
+                        {t.prologue.facts.companyLabel}
+                      </dt>
+                      <dd className="mt-1 font-codex-display text-base sm:text-lg font-medium text-[#1C1915] break-words">
+                        {t.prologue.facts.companyValue}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#6B6356]">แฟนคลับ</dt>
-                      <dd className="mt-1 font-codex-display text-lg font-medium text-[#1C1915]">
-                        PRIZE
+                      <dt className="text-xs text-[#6B6356]">
+                        {t.prologue.facts.fandomLabel}
+                      </dt>
+                      <dd className="mt-1 font-codex-display text-base sm:text-lg font-medium text-[#1C1915]">
+                        {t.prologue.facts.fandomValue}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-[#6B6356]">อัลบั้มชุดแรก</dt>
-                      <dd className="mt-1 font-codex-display text-lg font-medium text-[#1C1915] flex items-center gap-2">
-                        <span>POSSIBILITIES</span>
+                      <dt className="text-xs text-[#6B6356]">
+                        {t.prologue.facts.firstAlbumLabel}
+                      </dt>
+                      <dd className="mt-1 font-codex-display text-base sm:text-lg font-medium text-[#1C1915] flex items-center gap-2 break-words">
+                        <span>{t.prologue.facts.firstAlbumValue}</span>
                         <DiePipIcon face={6} size={18} variant="cinnabar" />
                       </dd>
                     </div>
@@ -488,40 +711,20 @@ export default function App() {
 
                   {/* Master Codex Table of Contents */}
                   <div className="mt-8 pt-6 border-t border-[#D8CEB9]">
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                       <p className="text-xs font-medium text-[#5E5446]">
-                        สารบัญคัมภีร์สารคดี
+                        {t.prologue.tocTitle}
                       </p>
                       <span className="font-archive-mono text-[11px] text-[#736C60]">
-                        ๘ หมวดหลัก · ภาคผนวกบทเพลง
+                        {t.prologue.tocCount}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs">
-                      {[
-                        { href: '#prologue', num: 'หมวด ๑', label: 'ปฐมบท' },
-                        {
-                          href: '#chronicle',
-                          num: 'หมวด ๒',
-                          label: 'เนื้อหา 6 บท',
-                        },
-                        {
-                          href: '#members',
-                          num: 'หมวด ๓',
-                          label: 'สมาชิก 10 คน',
-                        },
-                        { href: '#singles', num: 'หมวด ๔', label: 'ซิงเกิล' },
-                        { href: '#albums', num: 'หมวด ๕', label: 'อัลบั้ม' },
-                        {
-                          href: '#concerts',
-                          num: 'หมวด ๖',
-                          label: 'คอนเสิร์ต',
-                        },
-                        { href: '#gallery', num: 'หมวด ๗', label: 'สมุดภาพ' },
-                      ].map((cat) => (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-2.5 text-xs">
+                      {t.prologue.tocItems.map((cat) => (
                         <a
                           key={cat.href}
                           href={cat.href}
-                          className="p-3 border border-[#CFC4AE] bg-[#EFE8D8]/70 hover:border-[#7A241A] hover:bg-[#FAF6EB] transition-colors block"
+                          className="p-3 min-h-[54px] border border-[#CFC4AE] bg-[#EFE8D8]/70 hover:border-[#7A241A] hover:bg-[#FAF6EB] transition-colors block"
                         >
                           <span className="block font-medium text-[#7A241A] tabular-nums">
                             {cat.num}
@@ -534,13 +737,13 @@ export default function App() {
                       <button
                         type="button"
                         onClick={openSongMeaningsPage}
-                        className="p-3 border border-[#7A241A]/55 bg-[#EFE8D8]/70 hover:border-[#7A241A] hover:bg-[#FAF6EB] transition-colors block text-left cursor-pointer"
+                        className="p-3 min-h-[54px] border border-[#7A241A]/55 bg-[#EFE8D8]/70 hover:border-[#7A241A] hover:bg-[#FAF6EB] transition-colors block text-left cursor-pointer"
                       >
                         <span className="block font-medium text-[#7A241A]">
-                          ภาคผนวก
+                          {t.prologue.tocAppendixNum}
                         </span>
                         <span className="block mt-0.5 text-[#1C1915]">
-                          ความหมายเพลงทั้งหมด
+                          {t.prologue.tocAppendixLabel}
                         </span>
                       </button>
                     </div>
@@ -551,6 +754,7 @@ export default function App() {
 
             {/* CODEX CHAPTER INDEX */}
             <CodexChapterIndex
+              lang={lang}
               activeFace={activeFace}
               onSelectChapter={handleSelectChapter}
             />
@@ -558,21 +762,21 @@ export default function App() {
             {/* DIVISION 2: THE 6 CHAPTERS AS CODEX LEAVES */}
             <section
               id="chronicle"
-              aria-label="หมวดที่ 2 เนื้อหา 6 บท"
-              className="scroll-mt-20 max-w-[1160px] mx-auto px-6 py-16 lg:py-24"
+              aria-label={t.chronicle.sectionAria}
+              className="scroll-mt-20 max-w-[1160px] mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-24"
             >
               <CodexFolioHeader
-                folioCode="หน้าคัมภีร์ที่ ๒ · บันทึก ๖ บท"
-                sectionTag="หมวดที่ 2 · เนื้อหาสารคดี"
-                title="เรื่องราว 6 บท"
-                subtitle="เส้นทางจากจุดเริ่มต้นในรายการ 789 SURVIVAL สู่การเดบิวต์และบทพิสูจน์บนเวทีใหญ่"
+                folioCode={t.chronicle.folioCode}
+                sectionTag={t.chronicle.sectionTag}
+                title={t.chronicle.title}
+                subtitle={t.chronicle.subtitle}
               />
 
-              <div className="mt-12 space-y-12">
-                {DOCUMENTARY_CHAPTERS.map((chapter, chapterIdx) => {
+              <div className="mt-8 sm:mt-12 space-y-10 sm:space-y-12">
+                {chapters.map((chapter, chapterIdx) => {
                   const chapterPhotos = (chapter.photoIds ?? [])
-                    .map((id) => DOCUMENTARY_PHOTOS.find((p) => p.id === id))
-                    .filter((p): p is DocumentaryPhoto => Boolean(p));
+                    .map((id) => photos.find((p) => p.id === id))
+                    .filter((p): p is (typeof photos)[number] => Boolean(p));
 
                   const photoSplit = Math.ceil(chapterPhotos.length / 2);
 
@@ -581,17 +785,17 @@ export default function App() {
                       {chapterIdx > 0 && (
                         <CodexChapterDivider
                           face={chapter.face}
-                          label={`บทที่ ${chapter.thaiNumeral}`}
+                          label={`${t.chronicle.dividerPrefix} ${chapter.thaiNumeral}`}
                         />
                       )}
 
                       <article
                         id={chapter.id}
-                        className="scroll-mt-24 codex-folio-leaf p-6 sm:p-10 lg:p-12"
+                        className="scroll-mt-24 codex-folio-leaf p-4 sm:p-10 lg:p-12"
                       >
                         {/* Running Leaf Header */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#D8CEB9] text-xs text-[#5E5446]">
-                          <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pb-4 border-b border-[#D8CEB9] text-xs text-[#5E5446]">
+                          <div className="flex items-center gap-2.5 sm:gap-3">
                             <DiePipIcon
                               face={chapter.face}
                               size={20}
@@ -602,25 +806,26 @@ export default function App() {
                             </span>
                           </div>
                           <span className="font-archive-mono text-[11px]">
-                            หน้าบทที่ {chapter.thaiNumeral} · {chapter.location}
+                            {t.chronicle.folioLeafPrefix} {chapter.thaiNumeral}{' '}
+                            · {chapter.location}
                           </span>
                         </div>
 
-                        <div className="mt-6 max-w-3xl pb-6 border-b border-[#E5DEC9]">
-                          <h3 className="font-codex-display text-2xl sm:text-3xl font-medium leading-[1.35] text-[#1C1915] text-balance">
+                        <div className="mt-5 sm:mt-6 max-w-3xl pb-5 sm:pb-6 border-b border-[#E5DEC9]">
+                          <h3 className="font-codex-display text-xl sm:text-3xl font-medium leading-[1.35] text-[#1C1915] text-balance">
                             {chapter.title}
                           </h3>
-                          <p className="mt-2 text-base sm:text-lg text-[#524C42]">
+                          <p className="mt-2 text-sm sm:text-lg text-[#524C42]">
                             {chapter.subtitle}
                           </p>
                         </div>
 
-                        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                          <div className="lg:col-span-8 space-y-6">
+                        <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                          <div className="lg:col-span-8 space-y-5 sm:space-y-6">
                             {chapter.paragraphs.map((para, idx) => (
                               <p
                                 key={idx}
-                                className={`text-[16px] sm:text-[17px] leading-[1.92] text-[#24201B] max-w-[64ch] ${
+                                className={`text-[15px] sm:text-[17px] leading-[1.88] sm:leading-[1.92] text-[#24201B] max-w-[64ch] ${
                                   idx === 0
                                     ? 'first-letter:font-codex-display first-letter:text-[1.48em] first-letter:font-medium first-letter:leading-none first-letter:text-[#7A241A]'
                                     : ''
@@ -631,21 +836,23 @@ export default function App() {
                             ))}
 
                             {chapterPhotos.length === 1 && (
-                              <div className="pt-4">
+                              <div className="pt-3 sm:pt-4">
                                 <DocumentaryImage
                                   photo={chapterPhotos[0]}
-                                  onInspect={setLightboxPhoto}
+                                  lang={lang}
+                                  onInspect={(p) => setLightboxPhotoId(p.id)}
                                 />
                               </div>
                             )}
 
                             {chapterPhotos.length === 3 && (
-                              <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
+                              <div className="pt-3 sm:pt-4 grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
                                 {chapterPhotos.map((photo) => (
                                   <DocumentaryImage
                                     key={photo.id}
                                     photo={photo}
-                                    onInspect={setLightboxPhoto}
+                                    lang={lang}
+                                    onInspect={(p) => setLightboxPhotoId(p.id)}
                                   />
                                 ))}
                               </div>
@@ -653,7 +860,7 @@ export default function App() {
 
                             {chapterPhotos.length > 1 &&
                               chapterPhotos.length !== 3 && (
-                                <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+                                <div className="pt-3 sm:pt-4 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
                                   {[
                                     chapterPhotos.slice(0, photoSplit),
                                     chapterPhotos.slice(photoSplit),
@@ -665,7 +872,10 @@ export default function App() {
                                           <DocumentaryImage
                                             key={photo.id}
                                             photo={photo}
-                                            onInspect={setLightboxPhoto}
+                                            lang={lang}
+                                            onInspect={(p) =>
+                                              setLightboxPhotoId(p.id)
+                                            }
                                           />
                                         ))}
                                       </div>
@@ -676,10 +886,11 @@ export default function App() {
 
                           {/* Classical Marginalia Gloss */}
                           <aside className="lg:col-span-4 lg:sticky lg:top-24">
-                            <div className="p-5 border border-[#B7AA92] bg-[#EFE8D8]/75">
+                            <div className="p-4 sm:p-5 border border-[#B7AA92] bg-[#EFE8D8]/75">
                               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#CFC4AE]">
                                 <span className="font-archive-mono text-[11px] font-medium text-[#7A241A]">
-                                  หมายเหตุริมหน้า · {chapter.marginNote.code}
+                                  {t.chronicle.marginaliaPrefix} ·{' '}
+                                  {chapter.marginNote.code}
                                 </span>
                                 <DiePipIcon
                                   face={chapter.face}
@@ -702,9 +913,12 @@ export default function App() {
                                       (chapter.face + 1) as DieFace
                                     )
                                   }
-                                  className="mt-4 pt-3 border-t border-[#CFC4AE] w-full text-left text-xs font-medium text-[#7A241A] hover:underline underline-offset-4 cursor-pointer flex items-center justify-between"
+                                  className="mt-4 pt-3 border-t border-[#CFC4AE] w-full min-h-[40px] text-left text-xs font-medium text-[#7A241A] hover:underline underline-offset-4 cursor-pointer flex items-center justify-between"
                                 >
-                                  <span>เปิดอ่านบทที่ {chapter.face + 1}</span>
+                                  <span>
+                                    {t.chronicle.readNextPrefix}{' '}
+                                    {chapter.face + 1}
+                                  </span>
                                   <ArrowDown
                                     className="w-3.5 h-3.5"
                                     aria-hidden="true"
@@ -722,58 +936,59 @@ export default function App() {
             </section>
 
             {/* DIVISION 3: MEMBERS LEDGER */}
-            <MembersLedgerSection />
+            <MembersLedgerSection lang={lang} />
 
             {/* DIVISION 4: SINGLES CATALOG ONLY */}
             <SinglesCatalogSection
+              lang={lang}
               onOpenSongMeanings={openSongMeaningsPage}
             />
 
             {/* DIVISION 5: ALBUMS SECTION ONLY */}
-            <AlbumsSection />
+            <AlbumsSection lang={lang} />
 
-            {/* DIVISION 6: CONCERTS & LIVE STAGES (SEPARATED) */}
-            <ConcertsAndStagesSection />
+            {/* DIVISION 6: CONCERTS & LIVE STAGES */}
+            <ConcertsAndStagesSection lang={lang} />
 
             {/* DIVISION 7: PHOTOGRAPHIC PLATES (DARK ARCHIVAL FOLIO WITH WHITE LOGO) */}
             <section
               id="gallery"
-              aria-label="หมวดที่ 7 สมุดภาพ"
-              className="scroll-mt-20 bg-[#191714] text-[#EAE3D5] border-y border-[#38332B] py-16 lg:py-24"
+              aria-label={t.gallery.sectionAria}
+              className="scroll-mt-20 bg-[#191714] text-[#EAE3D5] border-y border-[#38332B] py-12 sm:py-16 lg:py-24"
             >
-              <div className="max-w-[1160px] mx-auto px-6">
+              <div className="max-w-[1160px] mx-auto px-4 sm:px-6">
                 <div className="pb-6 border-b border-[#4B443A]">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-[#342F28]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-5 mb-6 border-b border-[#342F28]">
                     <img
                       src={OFFICIAL_ASSETS.siteLogoWhite}
                       alt="PRIZE FOR DICE | DOCUMENTARY"
-                      className="h-12 sm:h-14 lg:h-16 w-auto self-start block"
+                      className="h-10 sm:h-14 lg:h-16 w-auto self-start block"
                     />
                     <span className="font-archive-mono text-[11px] text-[#BEB6A6]">
-                      หน้าคัมภีร์ที่ ๗ · สมุดภาพหลักฐาน
+                      {t.gallery.folioCode}
                     </span>
                   </div>
 
-                  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
                     <div>
                       <p className="text-xs font-medium tracking-wider text-[#D8A66D]">
-                        หมวดที่ 7 · สมุดภาพ
+                        {t.gallery.sectionTag}
                       </p>
                       <h2 className="mt-2 font-codex-display text-2xl sm:text-3xl font-medium text-[#F4EFE6] text-balance">
-                        คลังภาพทางการและภาพประกอบสารคดี
+                        {t.gallery.title}
                       </h2>
                     </div>
 
                     <div
                       role="tablist"
-                      aria-label="กรองหมวดหมู่ภาพ"
-                      className="flex flex-wrap items-center gap-1 p-1 bg-[#24211C] border border-[#3E3830] shrink-0 self-start lg:self-auto"
+                      aria-label={t.gallery.filterAria}
+                      className="flex flex-wrap items-center gap-1 p-1 bg-[#24211C] border border-[#3E3830] shrink-0 self-start lg:self-auto max-w-full"
                     >
                       {[
-                        { id: 'all', label: 'ทั้งหมด (18)' },
-                        { id: 'official', label: 'ภาพทางการ (3)' },
-                        { id: 'identity', label: 'อัตลักษณ์วง (5)' },
-                        { id: 'concert', label: 'เวทีคอนเสิร์ต (10)' },
+                        { id: 'all', label: t.gallery.tabs.all },
+                        { id: 'official', label: t.gallery.tabs.official },
+                        { id: 'identity', label: t.gallery.tabs.identity },
+                        { id: 'concert', label: t.gallery.tabs.concert },
                       ].map((tab) => {
                         const active = photoFilter === tab.id;
                         return (
@@ -791,7 +1006,7 @@ export default function App() {
                                   | 'concert'
                               )
                             }
-                            className={`px-3.5 py-2 text-xs font-normal transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                            className={`px-3 sm:px-3.5 py-2 min-h-[38px] sm:min-h-0 text-xs font-normal transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
                               active
                                 ? 'bg-[#F4EFE6] text-[#191714]'
                                 : 'text-[#BEB6A6] hover:text-[#F4EFE6]'
@@ -805,7 +1020,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+                <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 items-start">
                   {[
                     filteredPhotos.slice(
                       0,
@@ -815,19 +1030,22 @@ export default function App() {
                   ]
                     .filter((col) => col.length > 0)
                     .map((columnPhotos, colIdx) => (
-                      <div key={colIdx} className="space-y-10">
+                      <div key={colIdx} className="space-y-8 sm:space-y-10">
                         {columnPhotos.map((photo) => (
                           <div key={photo.id}>
                             <div className="mb-2.5 flex items-center justify-between font-archive-mono text-[11px] text-[#9E9586]">
                               <span>
                                 {photo.frameNumber} · {photo.categoryLabel}
                               </span>
-                              <span>บทที่ {photo.faceRef}</span>
+                              <span>
+                                {t.gallery.chapterRefPrefix} {photo.faceRef}
+                              </span>
                             </div>
                             <DocumentaryImage
                               photo={photo}
+                              lang={lang}
                               darkSurface
-                              onInspect={setLightboxPhoto}
+                              onInspect={(p) => setLightboxPhotoId(p.id)}
                             />
                           </div>
                         ))}
@@ -840,34 +1058,34 @@ export default function App() {
             {/* DIVISION 8: READER GUESTBOOK */}
             <section
               id="guestbook"
-              aria-label="หมวดที่ 8 บันทึกผู้เข้าชม"
-              className="scroll-mt-20 max-w-[1160px] mx-auto px-6 py-16 lg:py-20"
+              aria-label={t.guestbook.sectionAria}
+              className="scroll-mt-20 max-w-[1160px] mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20"
             >
               <CodexFolioHeader
-                folioCode="หน้าคัมภีร์ที่ ๘ · สมุดลงนามท้ายเล่ม"
-                sectionTag="หมวดที่ 8 · บันทึกผู้เข้าชม"
-                title="ข้อความจากผู้อ่านและ PRIZE"
+                folioCode={t.guestbook.folioCode}
+                sectionTag={t.guestbook.sectionTag}
+                title={t.guestbook.title}
               />
 
-              <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
                 <div className="lg:col-span-5">
                   <form
                     onSubmit={handleSubmitReflection}
-                    className="codex-folio-leaf p-6 space-y-4"
+                    className="codex-folio-leaf p-5 sm:p-6 space-y-4"
                   >
                     <div>
                       <label
                         htmlFor="reflection-author"
                         className="block text-xs font-medium text-[#3E3931] mb-1.5"
                       >
-                        ชื่อผู้บันทึก
+                        {t.guestbook.authorLabel}
                       </label>
                       <input
                         id="reflection-author"
                         type="text"
                         value={authorInput}
                         onChange={(e) => setAuthorInput(e.target.value)}
-                        placeholder="ระบุชื่อหรือนามแฝง"
+                        placeholder={t.guestbook.authorPlaceholder}
                         maxLength={60}
                         className="w-full px-3.5 py-2.5 text-sm bg-[#EFE8D8]/70 border border-[#B7AA92] focus:outline-none focus:border-[#7A241A]"
                       />
@@ -878,7 +1096,7 @@ export default function App() {
                         htmlFor="reflection-message"
                         className="block text-xs font-medium text-[#3E3931] mb-1.5"
                       >
-                        ข้อความ
+                        {t.guestbook.messageLabel}
                       </label>
                       <textarea
                         id="reflection-message"
@@ -886,43 +1104,43 @@ export default function App() {
                         required
                         value={messageInput}
                         onChange={(e) => setMessageInput(e.target.value)}
-                        placeholder="เขียนข้อความ..."
+                        placeholder={t.guestbook.messagePlaceholder}
                         maxLength={320}
                         className="w-full px-3.5 py-2.5 text-sm bg-[#EFE8D8]/70 border border-[#B7AA92] focus:outline-none focus:border-[#7A241A] resize-y"
                       />
                     </div>
 
-                    <div className="flex items-center gap-4 pt-1">
+                    <div className="flex flex-wrap items-center gap-4 pt-1">
                       <button
                         type="submit"
-                        className="px-5 py-2.5 text-sm font-normal bg-[#1C1915] text-[#F4EFE6] hover:bg-[#7A241A] transition-colors cursor-pointer whitespace-nowrap"
+                        className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] text-sm font-normal bg-[#1C1915] text-[#F4EFE6] hover:bg-[#7A241A] transition-colors cursor-pointer whitespace-nowrap"
                       >
-                        บันทึกข้อความ
+                        {t.guestbook.submitBtn}
                       </button>
 
                       {formSavedNotice && (
                         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7A241A]">
                           <Check className="w-4 h-4" aria-hidden="true" />
-                          <span>บันทึกแล้ว</span>
+                          <span>{t.guestbook.savedNotice}</span>
                         </span>
                       )}
                     </div>
                   </form>
                 </div>
 
-                <div className="lg:col-span-7 codex-folio-leaf p-6 sm:p-8">
+                <div className="lg:col-span-7 codex-folio-leaf p-5 sm:p-8">
                   <div className="flex items-center justify-between pb-3 border-b border-[#C9C0AE]">
                     <span className="text-xs font-medium text-[#3E3931]">
-                      รายการบันทึก ({reflections.length})
+                      {t.guestbook.entriesHeadingPrefix} ({reflections.length})
                     </span>
                     <span className="font-archive-mono text-[11px] text-[#736C60]">
-                      ล่าสุดอยู่ด้านบน
+                      {t.guestbook.newestTop}
                     </span>
                   </div>
 
                   {reflections.length === 0 ? (
                     <p className="py-8 text-center text-sm text-[#685F51]">
-                      ยังไม่มีบันทึกข้อความจากผู้เข้าชม สามารถเขียนข้อความแรกได้ทางด้านซ้าย
+                      {t.guestbook.emptyState}
                     </p>
                   ) : (
                     <div className="divide-y divide-[#D8CEB9]">
@@ -950,33 +1168,34 @@ export default function App() {
       </main>
 
       {/* CODEX COLOPHON FOOTER */}
-      <footer className="bg-[#E8DFCD] border-t-2 border-[#8D816B] py-12">
-        <div className="max-w-[1160px] mx-auto px-6">
-          <div className="flex flex-col md:flex-row justify-between gap-10 pb-8 border-b border-[#C9C0AE]">
+      <footer className="bg-[#E8DFCD] border-t-2 border-[#8D816B] py-10 sm:py-12">
+        <div className="max-w-[1160px] mx-auto px-4 sm:px-6">
+          <div className="flex flex-col md:flex-row justify-between gap-8 sm:gap-10 pb-8 border-b border-[#C9C0AE]">
             <div className="max-w-md">
               <img
                 src={OFFICIAL_ASSETS.siteLogoBlack}
                 alt="PRIZE FOR DICE | DOCUMENTARY"
-                className="h-14 sm:h-16 w-auto block"
+                className="h-12 sm:h-16 w-auto block"
               />
               <p className="mt-4 text-xs leading-relaxed text-[#524C42]">
-                รวบรวมข้อมูลวง DICE สมาชิกทั้ง 10 คน ซิงเกิล อัลบั้ม คอนเสิร์ต
-                ความหมายเพลง และสมุดภาพแยกตามหมวดหมู่ในรูปแบบคัมภีร์สารคดี
+                {t.footer.description}
               </p>
               <a
                 href="https://prizefordice.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs border border-[#1C1915] bg-[#FAF6EB] text-[#1C1915] hover:bg-[#1C1915] hover:text-[#F4EFE6] transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 text-xs border border-[#1C1915] bg-[#FAF6EB] text-[#1C1915] hover:bg-[#1C1915] hover:text-[#F4EFE6] transition-colors"
               >
-                <span>กลับสู่เว็บไซต์หลัก (prizefordice.com)</span>
+                <span>{t.footer.mainSiteBtn}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="flex flex-wrap gap-10 text-xs text-[#524C42]">
+            <div className="flex flex-wrap gap-8 sm:gap-10 text-xs text-[#524C42]">
               <div>
-                <p className="font-medium text-[#1C1915] mb-2">สารบัญหมวดหมู่</p>
+                <p className="font-medium text-[#1C1915] mb-2">
+                  {t.footer.tocHeading}
+                </p>
                 <ul className="space-y-1.5">
                   <li>
                     <a
@@ -987,7 +1206,7 @@ export default function App() {
                       }}
                       className="hover:text-[#7A241A]"
                     >
-                      หมวดที่ 1: ปฐมบท
+                      {t.footer.tocLinks.prologue}
                     </a>
                   </li>
                   <li>
@@ -999,7 +1218,7 @@ export default function App() {
                       }}
                       className="hover:text-[#7A241A]"
                     >
-                      หมวดที่ 2: เนื้อหา 6 บท
+                      {t.footer.tocLinks.chronicle}
                     </a>
                   </li>
                   <li>
@@ -1011,7 +1230,7 @@ export default function App() {
                       }}
                       className="hover:text-[#7A241A]"
                     >
-                      หมวดที่ 3: สมาชิก 10 คน
+                      {t.footer.tocLinks.members}
                     </a>
                   </li>
                   <li>
@@ -1023,7 +1242,7 @@ export default function App() {
                       }}
                       className="hover:text-[#7A241A]"
                     >
-                      หมวดที่ 4: ผลงานเพลง (ซิงเกิล)
+                      {t.footer.tocLinks.singles}
                     </a>
                   </li>
                   <li>
@@ -1035,7 +1254,7 @@ export default function App() {
                       }}
                       className="hover:text-[#7A241A]"
                     >
-                      หมวดที่ 5: อัลบั้ม
+                      {t.footer.tocLinks.albums}
                     </a>
                   </li>
                   <li>
@@ -1047,7 +1266,7 @@ export default function App() {
                       }}
                       className="hover:text-[#7A241A]"
                     >
-                      หมวดที่ 6: รวมคอนเสิร์ตทั้งหมดของ DICE
+                      {t.footer.tocLinks.concerts}
                     </a>
                   </li>
                   <li>
@@ -1059,7 +1278,7 @@ export default function App() {
                       }}
                       className="hover:text-[#7A241A]"
                     >
-                      หมวดที่ 7: สมุดภาพ
+                      {t.footer.tocLinks.gallery}
                     </a>
                   </li>
                   <li>
@@ -1068,20 +1287,22 @@ export default function App() {
                       onClick={openSongMeaningsPage}
                       className="hover:text-[#7A241A] cursor-pointer text-left"
                     >
-                      ภาคผนวก: ความหมายเพลงทั้งหมด
+                      {t.footer.tocLinks.songMeanings}
                     </button>
                   </li>
                 </ul>
               </div>
 
               <div>
-                <p className="font-medium text-[#1C1915] mb-2">ข้อมูลอ้างอิง</p>
+                <p className="font-medium text-[#1C1915] mb-2">
+                  {t.footer.refHeading}
+                </p>
                 <ul className="space-y-1.5">
-                  <li>ศิลปิน: DICE</li>
-                  <li>สังกัด: SONRAY MUSIC</li>
-                  <li>ค่าย: TADA ENTERTAINMENT</li>
-                  <li>แฟนคลับ: PRIZE (18 ส.ค. 2567)</li>
-                  <li>เดบิวต์: 19 มีนาคม 2567 (Mona Lisa)</li>
+                  <li>{t.footer.refArtist}</li>
+                  <li>{t.footer.refLabel}</li>
+                  <li>{t.footer.refCompany}</li>
+                  <li>{t.footer.refFandom}</li>
+                  <li>{t.footer.refDebut}</li>
                 </ul>
               </div>
             </div>
@@ -1092,14 +1313,15 @@ export default function App() {
               <DiePipIcon face={6} size={14} variant="cinnabar" />
               <span>PRIZE FOR DICE | DOCUMENTARY</span>
             </div>
-            <span>คัมภีร์สารคดี DICE · SONRAY MUSIC</span>
+            <span>{t.footer.bottomTag}</span>
           </div>
         </div>
       </footer>
 
       <LightboxModal
         photo={lightboxPhoto}
-        onClose={() => setLightboxPhoto(null)}
+        lang={lang}
+        onClose={() => setLightboxPhotoId(null)}
         onPrev={() => handleLightboxNav('prev')}
         onNext={() => handleLightboxNav('next')}
       />
