@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-codex-display: "Mitr", system-ui, sans-serif;
+    --font-codex-body: "Mitr", system-ui, sans-serif;
+    --font-codex-mono: "IBM Plex Mono", monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-codex-body);
+    font-weight: 300;
+    background-color: #EFE8D8;
+    color: #1C1915;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.font-codex-display {
+  font-family: var(--font-codex-display);
+}
+
+.font-codex-body {
+  font-family: var(--font-codex-body);
+}
+
+.font-archive-mono {
+  font-family: var(--font-codex-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Tactile parchment canvas texture */
+.codex-parchment-bg {
+  background-color: #EFE8D8;
+  background-image:
+    radial-gradient(ellipse at top center, rgba(250, 247, 240, 0.72) 0%, rgba(235, 226, 208, 0.55) 70%, rgba(222, 211, 189, 0.65) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(122, 36, 26, 0.012) 0px,
+      rgba(122, 36, 26, 0.012) 1px,
+      transparent 1px,
+      transparent 32px
+    );
+}
+
+/* Classical manuscript double-ruled frame */
+.codex-double-frame {
+  border: 1.5px solid #8D816B;
+  outline: 1px solid #CFC5B0;
+  outline-offset: -6px;
+  box-shadow:
+    0 14px 36px -18px rgba(28, 25, 21, 0.18),
+    inset 0 0 42px rgba(214, 202, 178, 0.24);
+}
+
+/* Individual codex leaf / chapter sheet */
+.codex-folio-leaf {
+  background-color: #FAF6EB;
+  border: 1px solid #B7AA92;
+  outline: 1px solid #E2D9C5;
+  outline-offset: -5px;
+  box-shadow: 0 8px 24px -16px rgba(28, 25, 21, 0.14);
+}
+
+/* Classical double-hairline section rule */
+.codex-double-rule {
+  border-bottom: 3px double #7A6E5B;
+}
+
+/* Dotted / hairline index leader */
+.codex-toc-leader {
+  flex: 1 1 auto;
+  border-bottom: 1px dotted #B7AA92;
+  margin: 0 0.5rem;
+  position: relative;
+  top: -0.28em;
+}
