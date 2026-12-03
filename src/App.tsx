@@ -17,6 +17,7 @@ import {
   getDocumentaryChapters,
   getDocumentaryPhotos,
   Language,
+  LANGUAGE_OPTIONS,
   UI_COPY,
 } from './data/localization';
 import { CodexChapterDivider, CodexFolioHeader } from './components/CodexOrnament';
@@ -48,7 +49,9 @@ export default function App() {
   const [lang, setLang] = useState<Language>(() => {
     try {
       const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
-      if (saved === 'en' || saved === 'th') return saved;
+      if (saved && LANGUAGE_OPTIONS.some((option) => option.code === saved)) {
+        return saved as Language;
+      }
     } catch {
       // Ignore storage errors
     }
@@ -396,40 +399,38 @@ export default function App() {
                 <div
                   role="menu"
                   aria-label={t.header.languageMenuAria}
-                  className="absolute right-0 mt-1.5 w-44 bg-[#FAF6EB] border border-[#B7AA92] shadow-lg py-1 z-50"
+                  className="absolute right-0 mt-1.5 w-56 max-h-[70vh] overflow-y-auto bg-[#FAF6EB] border border-[#B7AA92] shadow-lg py-1.5 z-50"
                 >
-                  <button
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={lang === 'th'}
-                    onClick={() => handleSelectLanguage('th')}
-                    className={`w-full px-3.5 py-2.5 min-h-[42px] text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                      lang === 'th'
-                        ? 'bg-[#EFE8D8] text-[#7A241A] font-medium'
-                        : 'text-[#1C1915] hover:bg-[#EFE8D8]/70'
-                    }`}
-                  >
-                    <span>{t.header.langThai} (TH)</span>
-                    {lang === 'th' && (
-                      <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={lang === 'en'}
-                    onClick={() => handleSelectLanguage('en')}
-                    className={`w-full px-3.5 py-2.5 min-h-[42px] text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                      lang === 'en'
-                        ? 'bg-[#EFE8D8] text-[#7A241A] font-medium'
-                        : 'text-[#1C1915] hover:bg-[#EFE8D8]/70'
-                    }`}
-                  >
-                    <span>{t.header.langEnglish} (EN)</span>
-                    {lang === 'en' && (
-                      <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    )}
-                  </button>
+                  <div className="px-3.5 pt-1.5 pb-1.5 text-[11px] font-medium text-[#70675B] border-b border-[#E5DEC9]">
+                    {t.header.languageMenuHeading}
+                  </div>
+                  <div className="py-1">
+                    {LANGUAGE_OPTIONS.map((option) => {
+                      const isActive = lang === option.code;
+                      return (
+                        <button
+                          key={option.code}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isActive}
+                          onClick={() => handleSelectLanguage(option.code)}
+                          className={`w-full px-3.5 py-2.5 min-h-[40px] text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-[#EFE8D8] text-[#7A241A] font-medium'
+                              : 'text-[#1C1915] hover:bg-[#EFE8D8]/70'
+                          }`}
+                        >
+                          <span className="truncate">{option.label}</span>
+                          {isActive && (
+                            <Check
+                              className="w-3.5 h-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
@@ -1308,12 +1309,15 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-archive-mono text-[#685F51]">
+          <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-[11px] font-archive-mono text-[#685F51] text-center md:text-left">
             <div className="flex items-center gap-2">
               <DiePipIcon face={6} size={14} variant="cinnabar" />
-              <span>PRIZE FOR DICE | DOCUMENTARY</span>
+              <span>PRIZE FOR DICE | DOCUMENTARY · {t.footer.bottomTag}</span>
             </div>
-            <span>{t.footer.bottomTag}</span>
+            <span>
+              Copyright © 2026 documentary.prizefordice.com. All Rights
+              Reserved.
+            </span>
           </div>
         </div>
       </footer>

@@ -16,220 +16,23 @@ import {
   SongMeaningItem,
   SpecialCollabItem,
 } from './documentaryData';
+import {
+  Language,
+  LANGUAGE_OPTIONS,
+  LocaleDataOverrides,
+  UiStrings,
+} from './locales/types';
+import { ZH_LOCALE } from './locales/zh';
+import { JA_LOCALE } from './locales/ja';
+import { KO_LOCALE } from './locales/ko';
+import { ID_LOCALE } from './locales/id';
+import { VI_LOCALE } from './locales/vi';
+import { MS_LOCALE } from './locales/ms';
 
-export type Language = 'th' | 'en';
+export type { Language, LocaleDataOverrides, UiStrings };
+export { LANGUAGE_OPTIONS };
 
-export interface UiStrings {
-  pageTitle: string;
-  header: {
-    brandAria: string;
-    navAria: string;
-    prologue: string;
-    chronicle: string;
-    members: string;
-    discography: string;
-    stagesAndGallery: string;
-    mainSite: string;
-    songMeanings: string;
-    languageSelectorAria: string;
-    languageMenuAria: string;
-    langThai: string;
-    langEnglish: string;
-    openMenuAria: string;
-    closeMenuAria: string;
-  };
-  prologue: {
-    sectionTag: string;
-    folioSpan: string;
-    frontispieceCaption: string;
-    title: string;
-    lead: string;
-    body: string;
-    sealsLabel: string;
-    sealOriginalAlt: string;
-    sealOriginalYear: string;
-    sealNewAlt: string;
-    sealNewYear: string;
-    sealPrizeAlt: string;
-    ctaReadChapterOne: string;
-    ctaMainSite: string;
-    facts: {
-      debutDateLabel: string;
-      debutDateValue: string;
-      membersCountLabel: string;
-      membersCountValue: string;
-      labelNameLabel: string;
-      labelNameValue: string;
-      companyLabel: string;
-      companyValue: string;
-      fandomLabel: string;
-      fandomValue: string;
-      firstAlbumLabel: string;
-      firstAlbumValue: string;
-    };
-    tocTitle: string;
-    tocCount: string;
-    tocItems: Array<{ href: string; num: string; label: string }>;
-    tocAppendixNum: string;
-    tocAppendixLabel: string;
-  };
-  chapterIndex: {
-    navAria: string;
-    heading: string;
-    instruction: string;
-    chapterPrefix: string;
-  };
-  chronicle: {
-    sectionAria: string;
-    folioCode: string;
-    sectionTag: string;
-    title: string;
-    subtitle: string;
-    dividerPrefix: string;
-    folioLeafPrefix: string;
-    marginaliaPrefix: string;
-    readNextPrefix: string;
-  };
-  members: {
-    sectionAria: string;
-    folioCode: string;
-    sectionTag: string;
-    title: string;
-    filterAria: string;
-    tabs: {
-      all: string;
-      diceblue: string;
-      dicered: string;
-      leader: string;
-    };
-  };
-  singles: {
-    sectionAria: string;
-    folioCode: string;
-    sectionTag: string;
-    title: string;
-    openMeaningsBtn: string;
-    filterAria: string;
-    tabs: {
-      all: string;
-      y2024: string;
-      y2025: string;
-      y2026: string;
-      diceblue: string;
-      dicered: string;
-    };
-  };
-  albums: {
-    sectionAria: string;
-    folioCode: string;
-    sectionTag: string;
-    title: string;
-    releasedPrefix: string;
-    tracklistHeading: string;
-  };
-  concerts: {
-    sectionAria: string;
-    folioCode: string;
-    sectionTag: string;
-    title: string;
-    originalArtistPrefix: string;
-  };
-  gallery: {
-    sectionAria: string;
-    folioCode: string;
-    sectionTag: string;
-    title: string;
-    filterAria: string;
-    chapterRefPrefix: string;
-    tabs: {
-      all: string;
-      official: string;
-      identity: string;
-      concert: string;
-    };
-  };
-  guestbook: {
-    sectionAria: string;
-    folioCode: string;
-    sectionTag: string;
-    title: string;
-    authorLabel: string;
-    authorPlaceholder: string;
-    messageLabel: string;
-    messagePlaceholder: string;
-    submitBtn: string;
-    savedNotice: string;
-    entriesHeadingPrefix: string;
-    newestTop: string;
-    emptyState: string;
-    defaultAuthor: string;
-    newEntryTime: string;
-  };
-  footer: {
-    description: string;
-    mainSiteBtn: string;
-    tocHeading: string;
-    tocLinks: {
-      prologue: string;
-      chronicle: string;
-      members: string;
-      singles: string;
-      albums: string;
-      concerts: string;
-      gallery: string;
-      songMeanings: string;
-    };
-    refHeading: string;
-    refArtist: string;
-    refLabel: string;
-    refCompany: string;
-    refFandom: string;
-    refDebut: string;
-    bottomTag: string;
-  };
-  image: {
-    expandAriaPrefix: string;
-    expandBtn: string;
-    fallbackBadge: string;
-  };
-  lightbox: {
-    dialogAriaPrefix: string;
-    chapterRefPrefix: string;
-    closeAria: string;
-    closeBtn: string;
-    prevAria: string;
-    prevBtn: string;
-    nextAria: string;
-    nextBtn: string;
-    locationPrefix: string;
-  };
-  songMeaningsPage: {
-    sectionAria: string;
-    backToCodexBtn: string;
-    mainSiteBtn: string;
-    appendixBanner: string;
-    folioSummarySuffix: string;
-    sectionTag: string;
-    title: string;
-    subtitle: string;
-    filterAria: string;
-    tabs: {
-      all: string;
-      y2024: string;
-      y2025: string;
-      y2026: string;
-      diceblue: string;
-      dicered: string;
-    };
-    entryIndexPrefix: string;
-    referencePrefix: string;
-    endDividerLabel: string;
-    closeImageAria: string;
-  };
-}
-
-export const UI_COPY: Record<Language, UiStrings> = {
-  th: {
+const TH_UI: UiStrings = {
     pageTitle: 'PRIZE FOR DICE | DOCUMENTARY — คัมภีร์สารคดี DICE',
     header: {
       brandAria: 'PRIZE FOR DICE | DOCUMENTARY — กลับหน้าปฐมบท',
@@ -243,8 +46,7 @@ export const UI_COPY: Record<Language, UiStrings> = {
       songMeanings: 'ความหมายเพลงทั้งหมด',
       languageSelectorAria: 'เลือกภาษา',
       languageMenuAria: 'รายการเลือกภาษา',
-      langThai: 'ภาษาไทย',
-      langEnglish: 'English',
+      languageMenuHeading: 'เลือกภาษา',
       openMenuAria: 'เปิดเมนูนำทาง',
       closeMenuAria: 'ปิดเมนูนำทาง',
     },
@@ -448,8 +250,9 @@ export const UI_COPY: Record<Language, UiStrings> = {
       endDividerLabel: 'จบบันทึกภาคผนวกความหมายเพลง',
       closeImageAria: 'ปิดภาพ',
     },
-  },
-  en: {
+};
+
+const EN_UI: UiStrings = {
     pageTitle: 'PRIZE FOR DICE | DOCUMENTARY — The DICE Documentary Codex',
     header: {
       brandAria: 'PRIZE FOR DICE | DOCUMENTARY — Return to Prologue',
@@ -463,8 +266,7 @@ export const UI_COPY: Record<Language, UiStrings> = {
       songMeanings: 'Song Meanings',
       languageSelectorAria: 'Select Language',
       languageMenuAria: 'Language Options',
-      langThai: 'ภาษาไทย',
-      langEnglish: 'English',
+      languageMenuHeading: 'Select Language',
       openMenuAria: 'Open navigation menu',
       closeMenuAria: 'Close navigation menu',
     },
@@ -668,7 +470,6 @@ export const UI_COPY: Record<Language, UiStrings> = {
       endDividerLabel: 'End of Song Meanings Appendix',
       closeImageAria: 'Close image',
     },
-  },
 };
 
 const EN_MEMBERS_OVERRIDES: Record<
@@ -1334,10 +1135,44 @@ const EN_SONG_MEANINGS_OVERRIDES: Record<
   },
 };
 
+const EN_LOCALE: LocaleDataOverrides = {
+  ui: EN_UI,
+  members: EN_MEMBERS_OVERRIDES,
+  singles: EN_SINGLES_OVERRIDES,
+  albums: EN_ALBUMS_OVERRIDES,
+  concerts: EN_CONCERTS_OVERRIDES,
+  collab: EN_COLLAB_OVERRIDES,
+  photos: EN_PHOTOS_OVERRIDES,
+  chapters: EN_CHAPTERS_OVERRIDES,
+  songMeanings: EN_SONG_MEANINGS_OVERRIDES,
+};
+
+const LOCALE_BUNDLES: Partial<Record<Language, LocaleDataOverrides>> = {
+  en: EN_LOCALE,
+  zh: ZH_LOCALE,
+  ja: JA_LOCALE,
+  ko: KO_LOCALE,
+  id: ID_LOCALE,
+  vi: VI_LOCALE,
+  ms: MS_LOCALE,
+};
+
+export const UI_COPY: Record<Language, UiStrings> = {
+  th: TH_UI,
+  en: EN_LOCALE.ui,
+  zh: ZH_LOCALE.ui,
+  ja: JA_LOCALE.ui,
+  ko: KO_LOCALE.ui,
+  id: ID_LOCALE.ui,
+  vi: VI_LOCALE.ui,
+  ms: MS_LOCALE.ui,
+};
+
 export function getDiceMembers(lang: Language): DiceMember[] {
-  if (lang === 'th') return DICE_MEMBERS;
+  const bundle = LOCALE_BUNDLES[lang];
+  if (!bundle) return DICE_MEMBERS;
   return DICE_MEMBERS.map((member) => {
-    const ov = EN_MEMBERS_OVERRIDES[member.index];
+    const ov = bundle.members[member.index];
     if (!ov) return member;
     return {
       ...member,
@@ -1349,9 +1184,10 @@ export function getDiceMembers(lang: Language): DiceMember[] {
 }
 
 export function getSinglesCatalog(lang: Language): SingleTrackItem[] {
-  if (lang === 'th') return SINGLES_CATALOG;
+  const bundle = LOCALE_BUNDLES[lang];
+  if (!bundle) return SINGLES_CATALOG;
   return SINGLES_CATALOG.map((item) => {
-    const ov = EN_SINGLES_OVERRIDES[item.title];
+    const ov = bundle.singles[item.title];
     if (!ov) return item;
     return {
       ...item,
@@ -1363,9 +1199,10 @@ export function getSinglesCatalog(lang: Language): SingleTrackItem[] {
 }
 
 export function getAlbumsCatalog(lang: Language): AlbumItem[] {
-  if (lang === 'th') return ALBUMS_CATALOG;
+  const bundle = LOCALE_BUNDLES[lang];
+  if (!bundle) return ALBUMS_CATALOG;
   return ALBUMS_CATALOG.map((album) => {
-    const ov = EN_ALBUMS_OVERRIDES[album.id];
+    const ov = bundle.albums[album.id];
     if (!ov) return album;
     return {
       ...album,
@@ -1378,9 +1215,10 @@ export function getAlbumsCatalog(lang: Language): AlbumItem[] {
 }
 
 export function getAllDiceConcerts(lang: Language): LiveEventItem[] {
-  if (lang === 'th') return ALL_DICE_CONCERTS;
+  const bundle = LOCALE_BUNDLES[lang];
+  if (!bundle) return ALL_DICE_CONCERTS;
   return ALL_DICE_CONCERTS.map((ev) => {
-    const ov = EN_CONCERTS_OVERRIDES[ev.id];
+    const ov = bundle.concerts[ev.id];
     if (!ov) return ev;
     return {
       ...ev,
@@ -1393,24 +1231,26 @@ export function getAllDiceConcerts(lang: Language): LiveEventItem[] {
 }
 
 export function getBusdiceCollabSession(lang: Language): SpecialCollabItem {
-  if (lang === 'th') return BUSDICE_COLLAB_SESSION;
+  const bundle = LOCALE_BUNDLES[lang];
+  if (!bundle) return BUSDICE_COLLAB_SESSION;
   return {
     ...BUSDICE_COLLAB_SESSION,
-    title: EN_COLLAB_OVERRIDES.title,
-    subtitle: EN_COLLAB_OVERRIDES.subtitle,
-    releasePeriod: EN_COLLAB_OVERRIDES.releasePeriod,
-    description: EN_COLLAB_OVERRIDES.description,
+    title: bundle.collab.title,
+    subtitle: bundle.collab.subtitle,
+    releasePeriod: bundle.collab.releasePeriod,
+    description: bundle.collab.description,
     tracks: BUSDICE_COLLAB_SESSION.tracks.map((track, idx) => ({
       ...track,
-      date: EN_COLLAB_OVERRIDES.trackDates[idx] ?? track.date,
+      date: bundle.collab.trackDates[idx] ?? track.date,
     })),
   };
 }
 
 export function getDocumentaryPhotos(lang: Language): DocumentaryPhoto[] {
-  if (lang === 'th') return DOCUMENTARY_PHOTOS;
+  const bundle = LOCALE_BUNDLES[lang];
+  if (!bundle) return DOCUMENTARY_PHOTOS;
   return DOCUMENTARY_PHOTOS.map((photo) => {
-    const ov = EN_PHOTOS_OVERRIDES[photo.id];
+    const ov = bundle.photos[photo.id];
     if (!ov) return photo;
     return {
       ...photo,
@@ -1426,9 +1266,10 @@ export function getDocumentaryPhotos(lang: Language): DocumentaryPhoto[] {
 }
 
 export function getDocumentaryChapters(lang: Language): DocumentaryChapter[] {
-  if (lang === 'th') return DOCUMENTARY_CHAPTERS;
+  const bundle = LOCALE_BUNDLES[lang];
+  if (!bundle) return DOCUMENTARY_CHAPTERS;
   return DOCUMENTARY_CHAPTERS.map((chapter) => {
-    const ov = EN_CHAPTERS_OVERRIDES[chapter.id];
+    const ov = bundle.chapters[chapter.id];
     if (!ov) return chapter;
     return {
       ...chapter,
@@ -1443,9 +1284,10 @@ export function getDocumentaryChapters(lang: Language): DocumentaryChapter[] {
 }
 
 export function getSongMeanings(lang: Language): SongMeaningItem[] {
-  if (lang === 'th') return SONG_MEANINGS;
+  const bundle = LOCALE_BUNDLES[lang];
+  if (!bundle) return SONG_MEANINGS;
   return SONG_MEANINGS.map((song) => {
-    const ov = EN_SONG_MEANINGS_OVERRIDES[song.index];
+    const ov = bundle.songMeanings[song.index];
     if (!ov) return song;
     return {
       ...song,
