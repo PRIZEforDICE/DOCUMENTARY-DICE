@@ -107,7 +107,9 @@ const isNumericPort = /^\d+$/.test(String(rawPort));
 const PORT = isNumericPort ? Number(rawPort) : rawPort;
 
 const onListening = () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(
+    `Server running on port ${PORT} (Node ${process.version}, distReady=${fs.existsSync(indexHtmlPath)})`
+  );
 };
 
 // Open HTTP port immediately before any background work
