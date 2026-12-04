@@ -110,6 +110,7 @@ const TH_UI: UiStrings = {
       folioLeafPrefix: 'หน้าบทที่',
       marginaliaPrefix: 'หมายเหตุริมหน้า',
       readNextPrefix: 'เปิดอ่านบทที่',
+      clickToViewSongMeanings: 'คลิกเพื่อดูความหมายเพลง',
     },
     members: {
       sectionAria: 'หมวดที่ 3 รายชื่อสมาชิก 10 คน',
@@ -330,6 +331,7 @@ const EN_UI: UiStrings = {
       folioLeafPrefix: 'Chapter',
       marginaliaPrefix: 'Marginalia',
       readNextPrefix: 'Continue to Chapter',
+      clickToViewSongMeanings: 'Click to View Song Meanings',
     },
     members: {
       sectionAria: 'Section 3 Roster of 10 Members',
@@ -512,7 +514,7 @@ const EN_MEMBERS_OVERRIDES: Record<
   },
   '09': {
     birthdate: '21 June 2007',
-    note: 'Attended Sarasas Witaed Romklao School; joined 789TRAINEE before debuting in DICE as a vocal and performance member.',
+    note: 'Studying at the Faculty of Liberal Arts, Thammasat University (Bachelor of Arts in Business Communication / BC, majoring in Business English, International Program, Tha Prachan Campus); joined 789TRAINEE before debuting in DICE as a vocal and performance member.',
   },
   '10': {
     birthdate: '21 December 2008',
@@ -904,26 +906,29 @@ const EN_CHAPTERS_OVERRIDES: Record<
   'chapter-1': {
     kicker: 'Chapter 1 · Origins',
     title: 'From 789 SURVIVAL to Debut as DICE',
-    subtitle: 'Ten trainees uniting prior to official debut',
-    location: '2023 – 2024',
+    subtitle:
+      'From the 789 TRAINEE project and 789 SURVIVAL to DICE DEBUT SHOWCASE',
+    location: '2022 – 2024',
     paragraphs: [
-      'After 789 SURVIVAL concluded in 2023 and formed the group BUS, the remaining trainees within the 789TRAINEE cohort continued intensive training under SONRAY MUSIC within the TADA Entertainment group.',
-      'On 19 March 2024, the ten trainees — MIN, ALEX, JAY, APO, JISANG, OBO, CHEESE, MADDOC, OTTO, and FRAME — officially debuted together as the boy group DICE with their first single “Mona Lisa”.',
+      'The 789 TRAINEE project launched in September 2022 when SONRAY MUSIC introduced its first group of 24 male trainees for intensive idol-standard training across vocals, dance, rap, and acting.',
+      'From May to August 2023, the survival program 789 SURVIVAL aired on one31 across 12 episodes, dividing the 24 trainees into three units (7, 8, and 9) for performance and teamwork missions—where winners and top-voted trainees would form the label’s first boy group.',
+      'Following the 11 August 2023 finale, 12 winners went on to debut as BUS (Because of you I shine) in December 2023. The remaining 12 trainees continued training together under 789 TRAINEE, and after two trainees stepped away to pursue other paths, ten tight-knit members remained. Between February and March 2024, mystery teasers and clues on social media introduced all ten members and revealed the group name DICE.',
+      'On 19 March 2024, DICE officially debuted at DICE DEBUT SHOWCASE at Sphere Hall, 5th Floor, Emsphere, releasing their debut single “Mona Lisa” as SONRAY MUSIC’s second official boy group.',
     ],
     marginNote: {
       code: 'Note 01',
       label: 'Debut Milestone',
-      body: '19 March 2024 — Debuted with the first digital single “Mona Lisa”.',
+      body: '19 March 2024 — DICE DEBUT SHOWCASE at Sphere Hall, Emsphere with debut single “Mona Lisa”.',
     },
   },
   'chapter-2': {
     kicker: 'Chapter 2 · Name & Fandom',
-    title: 'The Meaning of DICE and Fandom Name PRIZE',
-    subtitle: 'Symbolism of the rolling die and official fandom announcement',
+    title: 'Meaning and Concept of DICE',
+    subtitle: 'The symbolism of the rolling die and official fandom name PRIZE',
     location: '18 August 2024',
     paragraphs: [
-      'The name “DICE” represents rolling a die and committing forward without turning back, reflecting both decisive momentum and the distinct multi-faceted talents of its ten members.',
-      'On 18 August 2024, the group officially announced their fandom name as PRIZE, honoring supporters as the treasured reward encouraging all ten members forward.',
+      'The name “DICE” represents the unpredictability and excitement of rolling a die—reflecting ten members with distinct personalities and colors who create limitless new possibilities in music and performance when united.',
+      'PRIZE: The official fandom name (announced on 18 August 2024) pairs directly with DICE—when you roll the dice, the outcome is a PRIZE, symbolizing the fans as the most precious reward for all ten members.',
     ],
     marginNote: {
       code: 'Note 02',
@@ -947,18 +952,15 @@ const EN_CHAPTERS_OVERRIDES: Record<
     },
   },
   'chapter-4': {
-    kicker: 'Chapter 4 · Member Structure',
-    title: 'Ten Members and Evolving Roles',
-    subtitle: 'Lineup dynamics, birth-year span, and leadership succession',
+    kicker: 'Chapter 4 · Member Registry',
+    title: 'Registry of All 10 DICE Members',
+    subtitle: 'Profiles, birthdates, and unit assignments for DICEBLUE and DICERED',
     location: '2024 – 2026',
-    paragraphs: [
-      'DICE brings together ten members spanning birth years from 2001 (MIN) to 2008 (FRAME), each contributing across vocals, rap, choreography, and stage direction from release to release.',
-      'MIN (Thanakrit Yingwattanakul) served as the inaugural leader from debut in 2024 through March 2026, before passing the leadership role to JAY (Kansopon Wirunnithipon) as the group entered a new chapter of solo and sub-unit activities.',
-    ],
+    paragraphs: [],
     marginNote: {
       code: 'Note 04',
       label: '10 Members',
-      body: 'Full profiles and birthdates for all 10 members appear in Section 3 below.',
+      body: 'The 10 members are divided into two sub-units: DICEBLUE (5) and DICERED (5).',
     },
   },
   'chapter-5': {

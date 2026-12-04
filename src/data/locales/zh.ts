@@ -78,6 +78,7 @@ export const ZH_LOCALE: LocaleDataOverrides = {
       folioLeafPrefix: '章节',
       marginaliaPrefix: '页边注记',
       readNextPrefix: '继续阅读章节',
+      clickToViewSongMeanings: '点击查看歌曲含义',
     },
     members: {
       sectionAria: '第三部分 十位成员名录',
@@ -255,7 +256,7 @@ export const ZH_LOCALE: LocaleDataOverrides = {
     },
     '09': {
       birthdate: '2007年6月21日',
-      note: '就读于 Sarasas Witaed Romklao 学校，加入 789TRAINEE 后随 DICE 出道，负责演唱与舞台表演。',
+      note: '就读于泰国法政大学文学院（商务传播学士国际课程 / BC，主修商务英语，Tha Prachan 校区），加入 789TRAINEE 后随 DICE 出道，负责演唱与舞台表演。',
     },
     '10': {
       birthdate: '2008年12月21日',
@@ -596,26 +597,28 @@ export const ZH_LOCALE: LocaleDataOverrides = {
     'chapter-1': {
       kicker: '第一章 · 起点',
       title: '从 789 SURVIVAL 走向以 DICE 之名出道',
-      subtitle: '十位练习生在正式出道前的集结',
-      location: '2023 – 2024',
+      subtitle: '从 789 TRAINEE 企划、789 SURVIVAL 节目到 DICE DEBUT SHOWCASE',
+      location: '2022 – 2024',
       paragraphs: [
-        '2023 年《789 SURVIVAL》节目选出男团 BUS 后，789TRAINEE 体系下其余练习生继续在 TADA Entertainment 旗下厂牌 SONRAY MUSIC 接受严格训练。',
-        '2024年3月19日，十位成员 MIN、ALEX、JAY、APO、JISANG、OBO、CHEESE、MADDOC、OTTO 与 FRAME 正式以男子组合“DICE”身份亮相，并推出首支单曲《Mona Lisa》。',
+        '2022年9月，SONRAY MUSIC 正式启动 789 TRAINEE 企划，集结首批 24 名男练习生，围绕声乐、舞蹈、说唱与表演开展高标准偶像体系训练。',
+        '2023年5月至8月，生存选秀节目《789 SURVIVAL》在 one31 频道播出（共 12 期），24 名练习生分为 7、8、9 三个分队展开舞台与团队任务竞技，由优胜与最高人气者组成厂牌首个男团。',
+        '2023年8月11日总决赛落幕，12 名优胜者于同年 12 月以男团 BUS (Because of you I shine) 出道；其余 12 名练习生继续以 789 TRAINEE 身份坚持训练，之后 2 人选择转往其他发展方向，最终留下的 10 位成员凝聚成紧密团队，并于 2024年2月至3月间通过社交媒体解谜预告陆续公开并宣布团名 DICE。',
+        '2024年3月19日，10 名成员在 Emsphere 5 楼 Sphere Hall 举办盛大的 DICE DEBUT SHOWCASE，携首张出道单曲《Mona Lisa》正式作为 SONRAY MUSIC 旗下第二支男团亮相。',
       ],
       marginNote: {
         code: '纪事 01',
         label: '出道里程碑',
-        body: '2024年3月19日以首张出道单曲《Mona Lisa》正式踏上乐坛。',
+        body: '2024年3月19日于 Emsphere Sphere Hall 举办出道舞台并发行《Mona Lisa》。',
       },
     },
     'chapter-2': {
       kicker: '第二章 · 团名与粉丝名',
-      title: 'DICE 的寓意与粉丝名 PRIZE 的诞生',
-      subtitle: '骰子的象征意义与官方粉丝名公布日',
+      title: 'DICE 的寓意与概念',
+      subtitle: '骰子的象征意义与官方粉丝名 PRIZE',
       location: '2024年8月18日',
       paragraphs: [
-        '团名“DICE”意为骰子，寓意一旦掷出便勇往直前、绝不回头，同时象征十位成员各具特色的多面才华。',
-        '2024年8月18日，团队正式宣布官方粉丝名称为“PRIZE”（奖赏），意指每一位粉丝都是陪伴与激励十位成员前行的珍贵奖赏。',
+        '团名“DICE（骰子）”象征每一次掷出骰子时充满未知与乐趣的惊喜感，映射十位成员各自鲜明的个性与色彩；当十人聚在一起时，便能在音乐与舞台表现上创造无限新的可能。',
+        'PRIZE（奖赏）：官方粉丝名称（2024年8月18日公布），与 DICE 呼应——每当掷出骰子（DICE），收获的成果便是奖赏（PRIZE），象征每一位粉丝都是十位成员最珍贵的奖赏。',
       ],
       marginNote: {
         code: '纪事 02',
@@ -639,18 +642,15 @@ export const ZH_LOCALE: LocaleDataOverrides = {
       },
     },
     'chapter-4': {
-      kicker: '第四章 · 团队结构',
-      title: '十人阵容与迈向全新阶段',
-      subtitle: '成员年龄跨度、舞台分工与队长交接',
+      kicker: '第四章 · 成员名录',
+      title: 'DICE 全体十位成员名录',
+      subtitle: '十位成员基本信息、出生日期与 DICEBLUE / DICERED 分队档案',
       location: '2024 – 2026',
-      paragraphs: [
-        'DICE 汇聚十位从 2001 年生（MIN）到 2008 年生（FRAME）的成员，在歌唱、说唱、编舞及舞台表现上各司其职并相互配合。',
-        '团队带领方面，MIN 从 2024 年出道担任首任队长至 2026 年 3 月，随后由 JAY 接任第二任队长，共同带领团队迈向个人活动与小分队发展的新征程。',
-      ],
+      paragraphs: [],
       marginNote: {
         code: '纪事 04',
         label: '十位成员',
-        body: '十位成员完整履历与出生日期详见下方第三部分名录。',
+        body: '十位成员分为 DICEBLUE（5人）与 DICERED（5人）两大分队。',
       },
     },
     'chapter-5': {

@@ -93,6 +93,7 @@ export interface UiStrings {
     folioLeafPrefix: string;
     marginaliaPrefix: string;
     readNextPrefix: string;
+    clickToViewSongMeanings: string;
   };
   members: {
     sectionAria: string;

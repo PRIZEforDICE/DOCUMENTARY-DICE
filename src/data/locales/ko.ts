@@ -78,6 +78,7 @@ export const KO_LOCALE: LocaleDataOverrides = {
       folioLeafPrefix: '제',
       marginaliaPrefix: '여백 주석',
       readNextPrefix: '다음 장 읽기',
+      clickToViewSongMeanings: '클릭하여 곡의 의미 보기',
     },
     members: {
       sectionAria: '제3부 멤버 10인 명부',
@@ -255,7 +256,7 @@ export const KO_LOCALE: LocaleDataOverrides = {
     },
     '09': {
       birthdate: '2007년 6월 21일',
-      note: '사라삿 위텟 롬클라오 학교 재학 중 789TRAINEE에 합류하여 DICE 멤버로 데뷔해 보컬과 퍼포먼스를 담당한다.',
+      note: '탐마삿 대학교 인문대학 재학 중(비즈니스 커뮤니케이션 학사 과정 / BC, 비즈니스 영어 전공 국제 프로그램, 타프라찬 캠퍼스). 789TRAINEE를 거쳐 DICE 멤버로 데뷔해 보컬과 퍼포먼스를 담당한다.',
     },
     '10': {
       birthdate: '2008년 12월 21일',
@@ -528,26 +529,28 @@ export const KO_LOCALE: LocaleDataOverrides = {
     'chapter-1': {
       kicker: '제1장 · 출발점',
       title: '789 SURVIVAL에서 DICE 데뷔까지',
-      subtitle: '공식 데뷔를 앞두고 모인 열 명의 연습생',
-      location: '2023 – 2024',
+      subtitle: '789 TRAINEE 프로젝트와 서바이벌을 거쳐 DICE DEBUT SHOWCASE까지',
+      location: '2022 – 2024',
       paragraphs: [
-        '2023년 서바이벌 프로그램 ‘789 SURVIVAL’을 통해 BUS가 결성된 뒤에도, 789TRAINEE 소속으로 남아 있던 연습생들은 TADA Entertainment 산하 레이블 SONRAY MUSIC 아래에서 연습을 이어갔다.',
-        '그리고 2024년 3월 19일, 민·알렉스·제이·아포·지상·오보·치즈·매독·오토·프레임 등 10인의 멤버가 보이그룹 ‘DICE’로 첫 싱글 “Mona Lisa”를 발표하며 정식 데뷔했다.',
+        '2022년 9월 SONRAY MUSIC이 첫 남자 연습생 프로젝트(789 TRAINEE) 24인을 공개하며 보컬·댄스·랩·연기 전반에 걸친 본격적인 아이돌 트레이닝을 시작했다.',
+        '2023년 5~8월 one31 채널에서 방영된 서바이벌 프로그램 ‘789 SURVIVAL’(총 12회)에서는 24명의 연습생이 7·8·9 유닛으로 나뉘어 퍼포먼스와 팀워크 미션을 수행하며 레이블 첫 보이그룹 데뷔를 향한 경쟁을 펼쳤다.',
+        '2023년 8월 11일 파이널 결과 12명이 그해 12월 그룹 BUS (Because of you I shine)로 데뷔했고, 남은 12명의 연습생은 789 TRAINEE로서 훈련을 이어갔다. 이후 2명이 각자의 길을 선택하면서 단단히 뭉친 10명이 남았고, 2024년 2~3월 SNS 미스터리 티저를 통해 순차 공개되며 그룹명 DICE가 발표되었다.',
+        '2024년 3월 19일 Emsphere 5층 Sphere Hall에서 ‘DICE DEBUT SHOWCASE’를 성대하게 개최하고 데뷔 싱글 “Mona Lisa”를 발표하며 SONRAY MUSIC의 두 번째 보이그룹으로 공식 데뷔했다.',
       ],
       marginNote: {
         code: '기록 01',
         label: '데뷔일',
-        body: '2024년 3월 19일, 데뷔 싱글 “Mona Lisa” 발매.',
+        body: '2024년 3월 19일 Emsphere Sphere Hall에서 데뷔 싱글 “Mona Lisa” 발매.',
       },
     },
     'chapter-2': {
       kicker: '제2장 · 그룹명과 팬덤',
-      title: 'DICE의 의미와 공식 팬덤 PRIZE',
-      subtitle: '주사위의 상징성과 팬덤명 공식 발표일',
+      title: 'DICE의 의미와 콘셉트',
+      subtitle: '주사위의 상징성과 공식 팬덤명 PRIZE',
       location: '2024년 8월 18일',
       paragraphs: [
-        '팀명 ‘DICE(주사위)’는 일단 주사위를 던진 이상 뒤돌아보지 않고 앞으로 나아간다는 결의와 더불어, 다양한 매력과 재능을 지닌 열 명의 조합을 상징한다.',
-        '2024년 8월 18일, DICE는 10명의 멤버에게 가장 소중한 상(Prize)이자 버팀목이 되어주는 존재라는 뜻에서 공식 팬덤명을 ‘PRIZE’로 발표했다.',
+        '그룹명 ‘DICE(주사위)’는 주사위를 굴릴 때의 예측할 수 없는 설렘과 즐거움을 뜻하며, 서로 다른 개성과 색깔을 지닌 10명의 멤버가 하나로 모였을 때 음악과 무대에서 무한한 가능성을 만들어낸다는 의미를 담고 있다.',
+        'PRIZE(상): 2024년 8월 18일 발표된 공식 팬덤명으로, 주사위(DICE)를 굴려 나온 결과가 곧 값진 상(PRIZE)이라는 점에서 팬들 모두가 멤버들에게 가장 소중한 보상임을 상징한다.',
       ],
       marginNote: {
         code: '기록 02',
@@ -571,18 +574,15 @@ export const KO_LOCALE: LocaleDataOverrides = {
       },
     },
     'chapter-4': {
-      kicker: '제4장 · 멤버 구조',
-      title: '10명의 멤버와 새로운 여정의 시작',
-      subtitle: '멤버 구성과 리더십 승계',
+      kicker: '제4장 · 멤버 명부',
+      title: 'DICE 멤버 10인 전체 명부',
+      subtitle: 'DICEBLUE·DICERED 유닛 및 10명 멤버의 기본 프로필',
       location: '2024 – 2026',
-      paragraphs: [
-        'DICE는 2001년생 맏형 MIN부터 2008년생 막내 FRAME까지 10명으로 구성되어 있으며, 곡마다 보컬·랩·댄스 등 다채로운 포지션 조화를 보여준다.',
-        '데뷔부터 2026년 3월까지 초대 리더를 맡았던 MIN에 이어 JAY가 2대 리더를 맡게 되면서, 그룹 활동뿐만 아니라 솔로 및 서브유닛 활동 등 새로운 도약을 준비하게 되었다.',
-      ],
+      paragraphs: [],
       marginNote: {
         code: '기록 04',
         label: '멤버 10인',
-        body: '10명 멤버의 상세 프로필은 아래 제3부에서 확인할 수 있다.',
+        body: '10명의 멤버는 DICEBLUE(5인)와 DICERED(5인) 두 유닛으로 나뉜다.',
       },
     },
     'chapter-5': {

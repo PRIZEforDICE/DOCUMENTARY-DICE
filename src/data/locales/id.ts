@@ -79,6 +79,7 @@ export const ID_LOCALE: LocaleDataOverrides = {
       folioLeafPrefix: 'Bab',
       marginaliaPrefix: 'Catatan Tepi',
       readNextPrefix: 'Lanjut ke Bab',
+      clickToViewSongMeanings: 'Klik untuk Melihat Makna Lagu',
     },
     members: {
       sectionAria: 'Bagian 3 Daftar 10 Anggota',
@@ -257,7 +258,7 @@ export const ID_LOCALE: LocaleDataOverrides = {
     },
     '09': {
       birthdate: '21 Juni 2007',
-      note: 'Lulusan Sarasas Witaed Romklao School; merupakan bagian dari trainee 789TRAINEE sebelum resmi debut bersama DICE.',
+      note: 'Menempuh studi di Fakultas Ilmu Budaya, Universitas Thammasat (Program Sarjana Sastra Komunikasi Bisnis / BC, Peminatan Bahasa Inggris Bisnis, Program Internasional, Kampus Tha Prachan); bergabung dalam 789TRAINEE sebelum resmi debut bersama DICE di posisi vokal dan performa.',
     },
     '10': {
       birthdate: '21 Desember 2008',
@@ -613,26 +614,28 @@ export const ID_LOCALE: LocaleDataOverrides = {
     'chapter-1': {
       kicker: 'Bab 1 · Awal Mula',
       title: 'Dari 789 SURVIVAL hingga Debut sebagai DICE',
-      subtitle: 'Sepuluh trainee yang bersatu menjelang panggung debut',
-      location: '2023 – 2024',
+      subtitle: 'Perjalanan dari proyek 789 TRAINEE dan 789 SURVIVAL menuju DICE DEBUT SHOWCASE',
+      location: '2022 – 2024',
       paragraphs: [
-        'Setelah program survival “789 SURVIVAL” melahirkan grup BUS pada tahun 2023, para trainee yang tersisa dalam proyek 789TRAINEE melanjutkan latihan intensif di bawah naungan label SONRAY MUSIC dalam kelompok TADA Entertainment.',
-        'Pada 19 Maret 2024, sepuluh anggota—MIN, ALEX, JAY, APO, JISANG, OBO, CHEESE, MADDOC, OTTO, dan FRAME—resmi debut bersama sebagai boy group “DICE” lewat single perdana “Mona Lisa”.',
+        'Proyek 789 TRAINEE dimulai pada September 2022 ketika SONRAY MUSIC memperkenalkan angkatan pertama berisi 24 trainee pria untuk menjalani pelatihan vokal, tari, rap, dan akting berstandar idola.',
+        'Pada Mei–Agustus 2023, acara survival 789 SURVIVAL tayang di saluran one31 (12 episode), membagi 24 trainee ke dalam tiga unit—7, 8, dan 9—untuk menghadapi misi performa dan kerja sama tim guna menentukan formasi boy group pertama label tersebut.',
+        'Pada babak final 11 Agustus 2023, 12 pemenang terpilih debut sebagai BUS (Because of you I shine) pada Desember 2023. Sementara 12 trainee lainnya tetap berlatih bersama sebagai 789 TRAINEE sebelum dua orang memilih jalan lain, menyisakan 10 anggota solid yang kemudian diperkenalkan melalui teaser teka-teki pada Februari–Maret 2024 dengan nama DICE.',
+        'Pada 19 Maret 2024, DICE resmi debut melalui DICE DEBUT SHOWCASE di Sphere Hall lantai 5 Emsphere dengan merilis single perdana “Mona Lisa” sebagai boy group kedua SONRAY MUSIC.',
       ],
       marginNote: {
         code: 'Catatan 01',
         label: 'Hari Debut',
-        body: '19 Maret 2024 — Debut resmi melalui single “Mona Lisa”.',
+        body: '19 Maret 2024 — DICE DEBUT SHOWCASE di Sphere Hall, Emsphere bersama “Mona Lisa”.',
       },
     },
     'chapter-2': {
       kicker: 'Bab 2 · Nama Grup & Fandom',
-      title: 'Makna Nama DICE dan Pengumuman Fandom PRIZE',
-      subtitle: 'Filosofi lemparan dadu dan hari lahirnya nama penggemar',
+      title: 'Makna dan Konsep Grup DICE',
+      subtitle: 'Simbolisme dadu dan nama fandom resmi PRIZE',
       location: '18 Agustus 2024',
       paragraphs: [
-        'Nama “DICE” (dadu) melambangkan keberanian melangkah tanpa menoleh ke belakang setelah dadu dilempar, sekaligus mewakili sepuluh anggota dengan keunikan bakat serta pesona masing-masing.',
-        'Pada 18 Agustus 2024, DICE resmi mengumumkan nama fandom “PRIZE” sebagai simbol bahwa para penggemar adalah hadiah paling berharga yang mendukung langkah kesepuluh anggota.',
+        'Nama “DICE” (dadu) melambangkan kegembiraan dan kejutan tak terduga saat melempar dadu—mencerminkan 10 anggota dengan karakter serta warna unik yang menciptakan kemungkinan baru tanpa batas dalam musik dan panggung ketika bersatu.',
+        'PRIZE: Nama fandom resmi (diumumkan 18 Agustus 2024) yang selaras dengan DICE—ketika dadu (DICE) dilempar, hasilnya adalah hadiah (PRIZE), melambangkan penggemar sebagai hadiah paling berharga bagi kesepuluh anggota.',
       ],
       marginNote: {
         code: 'Catatan 02',
@@ -656,18 +659,15 @@ export const ID_LOCALE: LocaleDataOverrides = {
       },
     },
     'chapter-4': {
-      kicker: 'Bab 4 · Struktur Anggota',
-      title: 'Sepuluh Anggota dan Pergantian Kepemimpinan',
-      subtitle: 'Rentang usia, peran grup, dan estafet leader',
+      kicker: 'Bab 4 · Daftar Anggota',
+      title: 'Daftar Lengkap 10 Anggota DICE',
+      subtitle: 'Profil lengkap, unit DICEBLUE & DICERED, serta biodata kesepuluh anggota',
       location: '2024 – 2026',
-      paragraphs: [
-        'DICE memadukan sepuluh anggota dari kelahiran tahun 2001 (MIN) hingga 2008 (FRAME), membentuk harmoni vokal, rap, dan koreografi yang dinamis di setiap rilisan.',
-        'MIN mengemban peran sebagai leader perdana sejak debut hingga Maret 2026 sebelum menyerahkan tongkat estafet kepemimpinan kepada JAY seiring masuknya grup ke era solo dan sub-unit.',
-      ],
+      paragraphs: [],
       marginNote: {
         code: 'Catatan 04',
         label: '10 Anggota',
-        body: 'Profil dan tanggal lahir lengkap ke-10 anggota tersedia di Bagian 3.',
+        body: 'Kesepuluh anggota terbagi menjadi unit DICEBLUE (5) dan DICERED (5).',
       },
     },
     'chapter-5': {

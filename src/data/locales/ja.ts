@@ -78,6 +78,7 @@ export const JA_LOCALE: LocaleDataOverrides = {
       folioLeafPrefix: '章',
       marginaliaPrefix: '欄外注記',
       readNextPrefix: '次の章へ',
+      clickToViewSongMeanings: 'クリックして楽曲の意味を見る',
     },
     members: {
       sectionAria: '第3部 メンバー10名名簿',
@@ -255,7 +256,7 @@ export const JA_LOCALE: LocaleDataOverrides = {
     },
     '09': {
       birthdate: '2007年6月21日',
-      note: 'サラサートウィテート・ロムクラオ校出身。789TRAINEE から DICE へ合流し、ボーカルとパフォーマンスを担当。',
+      note: 'タマサート大学教養学部（ビジネスコミュニケーション学士課程 / BC・ビジネス英語専攻・国際プログラム、タープラチャンキャンパス）在学。789TRAINEE から DICE へ合流し、ボーカルとパフォーマンスを担当。',
     },
     '10': {
       birthdate: '2008年12月21日',
@@ -528,26 +529,28 @@ export const JA_LOCALE: LocaleDataOverrides = {
     'chapter-1': {
       kicker: '第1章 · 起源',
       title: '『789 SURVIVAL』から DICE デビューへ',
-      subtitle: '公式デビューを前に集結した10名の練習生たち',
-      location: '2023 – 2024',
+      subtitle: '789 TRAINEE 始動・サバイバル番組から DICE DEBUT SHOWCASE まで',
+      location: '2022 – 2024',
       paragraphs: [
-        '2023年にオーディション番組『789 SURVIVAL』から BUS が誕生した後、789TRAINEE に所属していた残りの練習生たちは TADA Entertainment 傘下の SONRAY MUSIC のもとでさらなるトレーニングを積み重ねた。',
-        'そして2024年3月19日、MIN・ALEX・JAY・APO・JISANG・OBO・CHEESE・MADDOC・OTTO・FRAME の10名が新ボーイズグループ DICE としてデビューシングル「Mona Lisa」で正式にデビューを果たした。',
+        '2022年9月、SONRAY MUSIC が初の男性練習生プロジェクト「789 TRAINEE」を始動し、24名の練習生がボーカル・ダンス・ラップ・演技の本格的なトレーニングを開始した。',
+        '2023年5月〜8月には one31 にて『789 SURVIVAL』（全12話）が放送され、24名が7・8・9の3ユニットに分かれてミッションに挑戦し、勝者と視聴者投票上位者がレーベル初のボーイズグループとしてデビューするルールで競い合った。',
+        '2023年8月11日のファイナルを経て12名が同年12月に BUS (Because of you I shine) としてデビュー。残った12名も 789 TRAINEE として訓練を続け、2名が別の道へ進んだ後、固い絆で結ばれた10名が2024年2〜3月の謎解きティザーを経て DICE として発表された。',
+        '2024年3月19日、Emsphere 5階 Sphere Hall にて「DICE DEBUT SHOWCASE」を開催し、デビューシングル「Mona Lisa」とともに SONRAY MUSIC 第2のボーイズグループとして正式デビューを果たした。',
       ],
       marginNote: {
         code: '記録 01',
         label: 'デビュー日',
-        body: '2024年3月19日、1st シングル「Mona Lisa」でデビュー。',
+        body: '2024年3月19日、Sphere Hall (Emsphere) にて「Mona Lisa」で正式デビュー。',
       },
     },
     'chapter-2': {
       kicker: '第2章 · グループ名とファンダム',
-      title: 'DICE の意味と公式ファンダム名 PRIZE',
-      subtitle: 'サイコロに込めた決意とファンダム発表の記憶',
+      title: 'DICE の意味とコンセプト',
+      subtitle: 'サイコロの象徴と公式ファンダム名 PRIZE',
       location: '2024年8月18日',
       paragraphs: [
-        'グループ名「DICE（サイコロ）」には、一度サイコロを投げたら後ろを振り返らず前進し続ける決意と、10人それぞれの多彩な個性・才能という意味が込められている。',
-        '2024年8月18日には公式ファンダム名を「PRIZE（プライズ＝褒美・宝物）」と発表し、ファンが10人のメンバーにとって何よりの原動力であることを示した。',
+        'グループ名「DICE（サイコロ）」は、サイコロを振る瞬間の予測不能なワクワク感と楽しさを表し、異なる個性とカラーを持つ10人が集まったときに音楽とパフォーマンスで無限の可能性を生み出すことを象徴している。',
+        'PRIZE（プライズ＝褒美）：公式ファンダム名（2024年8月18日発表）。サイコロ（DICE）を振って得られる結果が PRIZE（宝物・褒美）であるように、ファン一人ひとりがメンバー10人にとってかけがえのない存在であることを意味している。',
       ],
       marginNote: {
         code: '記録 02',
@@ -571,18 +574,15 @@ export const JA_LOCALE: LocaleDataOverrides = {
       },
     },
     'chapter-4': {
-      kicker: '第4章 · メンバー体制',
-      title: '10人のメンバー構成とリーダーの継承',
-      subtitle: '幅広い世代の結束と新たな活動方針',
+      kicker: '第4章 · メンバー名簿',
+      title: 'DICE メンバー10名プロフィール名簿',
+      subtitle: 'DICEBLUE・DICERED ユニット構成および全10名の基本プロフィール',
       location: '2024 – 2026',
-      paragraphs: [
-        'DICE は2001年生まれの最年長 MIN から2008年生まれの最年少 FRAME まで10名で構成され、作品ごとにボーカル・ラップ・ダンスの役割を柔軟に担っている。',
-        'リーダーは2024年のデビューから2026年3月まで MIN が初代を務め、その後 JAY が2代目リーダーを引き継ぎ、ユニットやソロ活動を含む新章へと舵を切った。',
-      ],
+      paragraphs: [],
       marginNote: {
         code: '記録 04',
         label: '10人のメンバー',
-        body: '全メンバーの詳細プロフィールは下の第3部に掲載。',
+        body: '10名のメンバーは DICEBLUE（5名）と DICERED（5名）の2ユニットに分かれる。',
       },
     },
     'chapter-5': {

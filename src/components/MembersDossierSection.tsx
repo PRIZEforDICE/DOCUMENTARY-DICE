@@ -14,7 +14,7 @@ interface SectionLangProps {
   lang: Language;
 }
 
-export const MembersLedgerSection: React.FC<SectionLangProps> = ({ lang }) => {
+export const MembersRosterBoard: React.FC<SectionLangProps> = ({ lang }) => {
   const [unitFilter, setUnitFilter] = useState<
     'all' | 'DICEBLUE' | 'DICERED' | 'leader'
   >('all');
@@ -31,8 +31,97 @@ export const MembersLedgerSection: React.FC<SectionLangProps> = ({ lang }) => {
   }, [unitFilter, members]);
 
   return (
+    <div id="members" className="scroll-mt-24">
+      <div
+        role="tablist"
+        aria-label={t.filterAria}
+        className="flex flex-wrap items-center gap-1 border border-[#B7AA92] bg-[#EFE8D8]/70 p-1 w-fit max-w-full"
+      >
+        {[
+          { id: 'all', label: t.tabs.all },
+          { id: 'DICEBLUE', label: t.tabs.diceblue },
+          { id: 'DICERED', label: t.tabs.dicered },
+          { id: 'leader', label: t.tabs.leader },
+        ].map((tab) => {
+          const active = unitFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() =>
+                setUnitFilter(
+                  tab.id as 'all' | 'DICEBLUE' | 'DICERED' | 'leader'
+                )
+              }
+              className={`px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 text-xs font-normal transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                active
+                  ? 'bg-[#1C1915] text-[#F4EFE6]'
+                  : 'text-[#524C42] hover:text-[#1C1915]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 sm:mt-5 border border-[#CFC4AE] bg-[#FAF6EB] px-4 sm:px-6 divide-y divide-[#D8CEB9]">
+        {visibleMembers.map((member) => (
+          <div
+            key={member.index}
+            className="py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-5 items-baseline"
+          >
+            <div className="lg:col-span-3 flex items-baseline gap-3">
+              <span className="font-archive-mono text-sm font-medium text-[#7A241A] w-7 shrink-0 tabular-nums">
+                {member.index}
+              </span>
+              <div>
+                <h4 className="font-codex-display text-base sm:text-lg font-medium text-[#1C1915]">
+                  {member.nickname}{' '}
+                  {lang === 'th' ? `(${member.nicknameTh})` : ''}
+                </h4>
+                <p className="text-xs text-[#5E574B] mt-0.5">
+                  DICE ({member.unit})
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-4">
+              <p className="text-sm font-normal text-[#1C1915]">
+                {lang === 'th' ? member.fullNameTh : member.fullNameEn}
+              </p>
+              <p className="font-archive-mono text-xs text-[#5E574B] mt-0.5">
+                {lang === 'th'
+                  ? `${member.fullNameEn} · ${member.birthdate}`
+                  : `${member.birthdate}`}
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              {member.leadershipRole && (
+                <p className="text-xs font-medium text-[#7A241A] mb-1">
+                  {member.leadershipRole}
+                </p>
+              )}
+              <p className="text-sm leading-relaxed text-[#3E3931]">
+                {member.note}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export const MembersLedgerSection: React.FC<SectionLangProps> = ({ lang }) => {
+  const t = UI_COPY[lang].members;
+
+  return (
     <section
-      id="members"
+      id="members-section"
       aria-label={t.sectionAria}
       className="scroll-mt-20 bg-[#E8DFCD]/65 border-y border-[#B7AA92] py-12 sm:py-16 lg:py-20"
     >
@@ -41,88 +130,9 @@ export const MembersLedgerSection: React.FC<SectionLangProps> = ({ lang }) => {
           folioCode={t.folioCode}
           sectionTag={t.sectionTag}
           title={t.title}
-          action={
-            <div
-              role="tablist"
-              aria-label={t.filterAria}
-              className="flex flex-wrap items-center gap-1 border border-[#B7AA92] bg-[#FAF6EB] p-1 shrink-0 self-start lg:self-auto max-w-full"
-            >
-              {[
-                { id: 'all', label: t.tabs.all },
-                { id: 'DICEBLUE', label: t.tabs.diceblue },
-                { id: 'DICERED', label: t.tabs.dicered },
-                { id: 'leader', label: t.tabs.leader },
-              ].map((tab) => {
-                const active = unitFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() =>
-                      setUnitFilter(
-                        tab.id as 'all' | 'DICEBLUE' | 'DICERED' | 'leader'
-                      )
-                    }
-                    className={`px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 text-xs font-normal transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
-                      active
-                        ? 'bg-[#1C1915] text-[#F4EFE6]'
-                        : 'text-[#524C42] hover:text-[#1C1915]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          }
         />
-
-        <div className="mt-6 sm:mt-8 codex-folio-leaf px-4 sm:px-8 divide-y divide-[#D8CEB9]">
-          {visibleMembers.map((member) => (
-            <div
-              key={member.index}
-              className="py-5 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-6 items-baseline"
-            >
-              <div className="lg:col-span-3 flex items-baseline gap-3">
-                <span className="font-archive-mono text-sm font-medium text-[#7A241A] w-7 shrink-0 tabular-nums">
-                  {member.index}
-                </span>
-                <div>
-                  <h3 className="font-codex-display text-lg font-medium text-[#1C1915]">
-                    {member.nickname}{' '}
-                    {lang === 'th' ? `(${member.nicknameTh})` : ''}
-                  </h3>
-                  <p className="text-xs text-[#5E574B] mt-0.5">
-                    DICE ({member.unit})
-                  </p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-4">
-                <p className="text-sm font-normal text-[#1C1915]">
-                  {lang === 'th' ? member.fullNameTh : member.fullNameEn}
-                </p>
-                <p className="font-archive-mono text-xs text-[#5E574B] mt-0.5">
-                  {lang === 'th'
-                    ? `${member.fullNameEn} · ${member.birthdate}`
-                    : `${member.birthdate}`}
-                </p>
-              </div>
-
-              <div className="lg:col-span-5">
-                {member.leadershipRole && (
-                  <p className="text-xs font-medium text-[#7A241A] mb-1">
-                    {member.leadershipRole}
-                  </p>
-                )}
-                <p className="text-sm leading-relaxed text-[#3E3931]">
-                  {member.note}
-                </p>
-              </div>
-            </div>
-          ))}
+        <div className="mt-6 sm:mt-8">
+          <MembersRosterBoard lang={lang} />
         </div>
       </div>
     </section>

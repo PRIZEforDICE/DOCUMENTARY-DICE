@@ -79,6 +79,7 @@ export const VI_LOCALE: LocaleDataOverrides = {
       folioLeafPrefix: 'Chương',
       marginaliaPrefix: 'Ghi Chú Lề',
       readNextPrefix: 'Đọc Tiếp Chương',
+      clickToViewSongMeanings: 'Nhấn Để Xem Ý Nghĩa Bài Hát',
     },
     members: {
       sectionAria: 'Phần 3 Hồ Sơ 10 Thành Viên',
@@ -257,7 +258,7 @@ export const VI_LOCALE: LocaleDataOverrides = {
     },
     '09': {
       birthdate: '21 Tháng 6, 2007',
-      note: 'Theo học tại Trường Sarasas Witaed Romklao và từng rèn luyện trong đội hình 789TRAINEE trước khi ra mắt cùng DICE.',
+      note: 'Theo học tại Khoa Nghệ thuật Tự do, Đại học Thammasat (Cử nhân Truyền thông Kinh doanh / BC, chuyên ngành Tiếng Anh Thương mại, Chương trình Quốc tế, cơ sở Tha Prachan); từng rèn luyện trong đội hình 789TRAINEE trước khi ra mắt cùng DICE ở vị trí hát và trình diễn.',
     },
     '10': {
       birthdate: '21 Tháng 12, 2008',
@@ -613,26 +614,28 @@ export const VI_LOCALE: LocaleDataOverrides = {
     'chapter-1': {
       kicker: 'Chương 1 · Khởi Nguồn',
       title: 'Từ 789 SURVIVAL Đến Ngày Ra Mắt Của DICE',
-      subtitle: 'Mười thực tập sinh cùng hội tụ trước thềm sân khấu đầu tiên',
-      location: '2023 – 2024',
+      subtitle: 'Hành trình từ dự án 789 TRAINEE, chương trình 789 SURVIVAL đến DICE DEBUT SHOWCASE',
+      location: '2022 – 2024',
       paragraphs: [
-        'Sau khi chương trình sống còn “789 SURVIVAL” kết thúc năm 2023 và cho ra đời nhóm BUS, các thực tập sinh còn lại thuộc đội hình 789TRAINEE tiếp tục rèn luyện chuyên sâu dưới nhãn hiệu SONRAY MUSIC thuộc tập đoàn TADA Entertainment.',
-        'Đến ngày 19/03/2024, mười thành viên gồm MIN, ALEX, JAY, APO, JISANG, OBO, CHEESE, MADDOC, OTTO và FRAME đã chính thức ra mắt với tư cách nhóm nhạc nam DICE qua đĩa đơn đầu tay “Mona Lisa”.',
+        'Tháng 9/2022, SONRAY MUSIC khởi động dự án thực tập sinh nam đầu tiên (789 TRAINEE) gồm 24 gương mặt để bước vào quá trình đào tạo bài bản về thanh nhạc, vũ đạo, rap và diễn xuất theo tiêu chuẩn thần tượng.',
+        'Từ tháng 5 đến tháng 8/2023, chương trình sống còn 789 SURVIVAL phát sóng trên kênh one31 (12 tập), chia 24 thực tập sinh thành 3 unit 7, 8 và 9 để tranh tài qua các nhiệm vụ biểu diễn và làm việc nhóm nhằm tìm ra nhóm nhạc nam đầu tiên của công ty.',
+        'Sau đêm chung kết 11/08/2023, 12 thí sinh chiến thắng đã ra mắt thành nhóm BUS (Because of you I shine) vào tháng 12/2023. 12 thực tập sinh còn lại tiếp tục rèn luyện trong đội hình 789 TRAINEE trước khi 2 thành viên chọn hướng đi riêng, để lại 10 thành viên gắn bó được giới thiệu qua loạt teaser giải đố vào tháng 2–3/2024 dưới tên gọi DICE.',
+        'Ngày 19/03/2024, DICE chính thức ra mắt tại sự kiện DICE DEBUT SHOWCASE ở Sphere Hall, tầng 5 Emsphere với đĩa đơn đầu tay “Mona Lisa”, trở thành nhóm nhạc nam thứ hai của SONRAY MUSIC.',
       ],
       marginNote: {
         code: 'Ghi Chép 01',
         label: 'Ngày Ra Mắt',
-        body: '19/03/2024 — Chính thức ra mắt cùng đĩa đơn “Mona Lisa”.',
+        body: '19/03/2024 — DICE DEBUT SHOWCASE tại Sphere Hall, Emsphere cùng “Mona Lisa”.',
       },
     },
     'chapter-2': {
       kicker: 'Chương 2 · Tên Gọi & Fandom',
-      title: 'Ý Nghĩa Tên DICE Và Fandom PRIZE',
-      subtitle: 'Biểu tượng viên xúc xắc và ngày công bố tên người hâm mộ',
+      title: 'Ý Nghĩa Và Khái Niệm Nhóm DICE',
+      subtitle: 'Biểu tượng quân xúc xắc và tên fandom chính thức PRIZE',
       location: '18 Tháng 8, 2024',
       paragraphs: [
-        'Tên gọi “DICE” (xúc xắc) mang thông điệp một khi đã tung quân xúc xắc thì sẽ tiến thẳng về phía trước không quay đầu, đồng thời tượng trưng cho 10 mảnh ghép đầy cá tính và tài năng.',
-        'Ngày 18/08/2024, nhóm công bố tên fandom chính thức là “PRIZE”, thể hiện rằng người hâm mộ chính là phần thưởng trân quý nhất tiếp thêm động lực cho cả 10 thành viên.',
+        'Tên gọi “DICE” (xúc xắc) gợi nhắc sự bất ngờ thú vị mỗi lần tung quân xúc xắc, phản ánh 10 mảnh ghép mang màu sắc riêng biệt nhưng khi kết hợp lại sẽ mở ra những khả năng âm nhạc và trình diễn không giới hạn.',
+        'PRIZE (Phần thưởng): Tên fandom chính thức (công bố ngày 18/08/2024), gắn liền với tên DICE ở ý nghĩa khi tung xúc xắc (DICE), kết quả nhận được chính là phần thưởng (PRIZE)—ví người hâm mộ là món quà trân quý nhất của cả 10 thành viên.',
       ],
       marginNote: {
         code: 'Ghi Chép 02',
@@ -656,18 +659,15 @@ export const VI_LOCALE: LocaleDataOverrides = {
       },
     },
     'chapter-4': {
-      kicker: 'Chương 4 · Cơ Cấu Thành Viên',
-      title: 'Mười Thành Viên Và Vai Trò Lãnh Đạo',
-      subtitle: 'Sự gắn kết thế hệ và hành trình chuyển giao nhóm trưởng',
+      kicker: 'Chương 4 · Danh Sách Thành Viên',
+      title: 'Hồ Sơ Đầy Đủ 10 Thành Viên DICE',
+      subtitle: 'Danh sách chi tiết 10 thành viên cùng hai nhóm nhỏ DICEBLUE và DICERED',
       location: '2024 – 2026',
-      paragraphs: [
-        'DICE hội tụ 10 thành viên trải dài từ anh cả sinh năm 2001 (MIN) đến em út sinh năm 2008 (FRAME), linh hoạt đảm nhận giọng hát, rap và vũ đạo qua từng dự án.',
-        'MIN giữ trọng trách nhóm trưởng đầu tiên từ khi ra mắt đến tháng 3/2026, trước khi trao lại vai trò này cho JAY khi nhóm bước sang chương hoạt động cá nhân và các nhóm nhỏ.',
-      ],
+      paragraphs: [],
       marginNote: {
         code: 'Ghi Chép 04',
         label: '10 Thành Viên',
-        body: 'Hồ sơ chi tiết của đủ 10 thành viên nằm ở Phần 3 bên dưới.',
+        body: '10 thành viên được chia thành 2 unit: DICEBLUE (5) và DICERED (5).',
       },
     },
     'chapter-5': {

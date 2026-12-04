@@ -27,7 +27,7 @@ import { CodexChapterIndex } from './components/DieChapterExplorer';
 import {
   AlbumsSection,
   ConcertsAndStagesSection,
-  MembersLedgerSection,
+  MembersRosterBoard,
   SinglesCatalogSection,
 } from './components/MembersDossierSection';
 import { LightboxModal } from './components/LightboxModal';
@@ -836,6 +836,23 @@ export default function App() {
                               </p>
                             ))}
 
+                            {chapter.id === 'chapter-3' && (
+                              <div className="pt-1">
+                                <button
+                                  type="button"
+                                  onClick={openSongMeaningsPage}
+                                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] text-xs sm:text-sm font-normal border border-[#7A241A] bg-[#7A241A] text-[#F4EFE6] hover:bg-[#5E1B13] transition-colors cursor-pointer whitespace-nowrap"
+                                >
+                                  <span>{t.chronicle.clickToViewSongMeanings}</span>
+                                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                            )}
+
+                            {chapter.id === 'chapter-4' && (
+                              <MembersRosterBoard lang={lang} />
+                            )}
+
                             {chapterPhotos.length === 1 && (
                               <div className="pt-3 sm:pt-4">
                                 <DocumentaryImage
@@ -935,9 +952,6 @@ export default function App() {
                 })}
               </div>
             </section>
-
-            {/* DIVISION 3: MEMBERS LEDGER */}
-            <MembersLedgerSection lang={lang} />
 
             {/* DIVISION 4: SINGLES CATALOG ONLY */}
             <SinglesCatalogSection
