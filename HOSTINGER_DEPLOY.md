@@ -30,5 +30,7 @@
 - **Output Directory**: `dist`
 
 ### กรณีเลือก **Node.js Web App**
+- **Application Startup File / Entry point**: `server.js`
 - **Build Command**: `npm install && npm run build`
-- **Start Command**: `npm start` (จะรัน `node server.js` และอ่านค่า `PORT` ของ Hostinger ให้อัตโนมัติ)
+- **Start Command**: `npm start` (จะรัน `node server.js`, รองรับทั้ง `PORT` และ UNIX socket ของ Hostinger และจะ build `dist/` ให้อัตโนมัติหากยังไม่มี)
+

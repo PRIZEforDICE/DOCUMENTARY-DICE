@@ -1,6 +1,4 @@
 # Hostinger Apache / LiteSpeed SPA & Static Asset Configuration
-Options -MultiViews
-
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -11,7 +9,7 @@ Options -MultiViews
   # Serve index.html directly without rewriting
   RewriteRule ^index\.html$ - [L]
 
-  # Redirect existing files, directories, and symlinks directly
+  # Serve existing files, directories, and symlinks directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d [OR]
   RewriteCond %{REQUEST_FILENAME} -l
