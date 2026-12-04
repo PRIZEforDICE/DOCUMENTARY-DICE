@@ -31,6 +31,7 @@
 
 ### กรณีเลือก **Node.js Web App**
 - **Application Startup File / Entry point**: `server.js`
+- **Node.js Version**: แนะนำ **Node.js 20 หรือ 22** (Vite 8 ใช้ Node 20.19+ ในขั้นตอน `npm run build` ส่วน `server.js` รองรับตั้งแต่ Node 18+)
 - **Build Command**: `npm install && npm run build`
-- **Start Command**: `npm start` (จะรัน `node server.js`, รองรับทั้ง `PORT` และ UNIX socket ของ Hostinger และจะ build `dist/` ให้อัตโนมัติหากยังไม่มี)
-
+- **Start Command**: `npm start` (รัน `node server.js`, เปิดพอร์ต `process.env.PORT || 3000` บน `0.0.0.0` ทันที และมี `/health` ตอบ `200 OK`)
+- **ตรวจสอบหลัง Deploy**: เปิด `https://documentary.prizefordice.com/health` ต้องแสดง `OK` และตรวจสอบ **Websites → Manage → Node.js → Runtime logs** หลังกด Restart
