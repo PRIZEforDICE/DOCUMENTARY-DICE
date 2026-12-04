@@ -662,7 +662,8 @@ const EN_CONCERTS_OVERRIDES: Record<
   },
   'entertainer-phitsanulok': {
     date: '5 September 2026',
-    venue: 'KNECC, Naresuan University',
+    venue:
+      'King Naresuan the Great Exhibition and Convention Center (KNECC)',
     type: '1st Thailand Fancon Tour',
     description: 'Thailand fancon tour — Phitsanulok stop.',
   },
@@ -684,6 +685,13 @@ const EN_CONCERTS_OVERRIDES: Record<
     type: 'Label Showcase',
     description:
       'Multi-artist showcase stage featuring live performances by DICE, DICEBLUE, and DICERED.',
+  },
+  'cat-album-concert': {
+    date: '24 October 2026',
+    venue: 'IDEA LIVE, BRAVO BKK',
+    type: 'Album Concert',
+    description:
+      'Full-performance album concert bringing the studio album tracks to life on stage together with PRIZE.',
   },
   'dicecovery-taipei': {
     date: '21 November 2026',
@@ -966,32 +974,42 @@ const EN_CHAPTERS_OVERRIDES: Record<
   'chapter-5': {
     kicker: 'Chapter 5 · 2026 New Era',
     title:
-      'In 2026, DICE Entered a New Era with a Refreshed Identity, Two Sub-units, and Touring Stages',
-    subtitle: 'Rebrand, DICEBLUE & DICERED sub-units, and 2026 releases',
+      'In 2026, DICE Entered a New Era with a Refreshed Brand Identity, Two Sub-units, and Nationwide Touring',
+    subtitle:
+      'Rebranding by -iSM Branded Entertainment Agency, DICEBLUE & DICERED sub-units, and Thailand Busking Tour',
     location: '2026',
     paragraphs: [
-      'In 2026, DICE unveiled a refreshed Brand Identity and purple emblem alongside two dedicated sub-units. On the full-group front, they released “SWIPE UP” (14 Jan), “แค่อกยังไม่เท่าไหล่ (Not That Bad)” (25 Feb), “SEASON” (24 Mar), and “โซ๊ะ เดิ้น (SO DERN)” (1 Apr).',
-      'The two five-member sub-units debuted distinctly: DICEBLUE (JAY, ALEX, JISANG, OBO, CHEESE) with “ลองกอด (smoke)” and “รอ SIS (TER)”, and DICERED (MIN, APO, MADDOC, OTTO, FRAME) with “ล็อกเป้า (LOCK PAO)” and “สอนที (Teach Me)”.',
+      'In 2026, DICE ushered in a new chapter with a refreshed Brand Identity and logo alongside two sub-units and continuous fancon and showcase stages. Designed by -iSM Branded Entertainment Agency, the rebranding reflects the group’s artistic growth and clearer individual identities across all ten members, drawing primary inspiration from the “dice” emblem at the heart of the group’s name.',
+      'The new DICE emblem unfolds from a three-dimensional die into a balanced, minimalist Grid System forming the letters “DICE,” concealing a subtle die motif inside the negative space of the letter “C” as an iconic signature. Upward-slanted strokes on the “I” and “E” evoke the forward momentum of rolling dice—symbolizing energy, determination, and continuous evolution.',
+      'DICEBLUE — The Calm Shades of DICE (JAY, ALEX, JISANG, OBO, CHEESE): Built around the concept of a “BLUE FLAME”—intense at its core yet serene and intriguing—its logo distorts fluid flame contours into a sharp typographic Grid System, paired with sub-unit singles “ลองกอด (smoke)” and “รอ SIS (TER)”.',
+      'DICERED — The Energetic Shades of DICE (MIN, APO, MADDOC, OTTO, FRAME): Built around the concept of a “HEARTBEAT PULSE”—channeling unstoppable adrenaline—its logo distorts pulse-monitor grids into sleek, surging typography, paired with sub-unit singles “ล็อกเป้า (LOCK PAO)” and “สอนที (Teach Me)”.',
+      'Across 2026, the full group also released “SWIPE UP” (14 Jan), “แค่อกยังไม่เท่าไหล่ (Not That Bad)” (25 Feb), “SEASON” (24 Mar), and “โซ๊ะ เดิ้น (SO DERN)” (1 Apr), while embarking on the nationwide 15-province DICE Busking Tour (16 May – 16 June 2026) at shopping centers and landmarks to bring live performances, hits, and special sub-unit stages directly to regional fans ahead of their full fancon tour.',
     ],
     marginNote: {
       code: 'Note 05',
-      label: 'Two Sub-units',
-      body: 'DICEBLUE (5 members) and DICERED (5 members) introduced alongside the 2026 identity.',
+      label: 'Rebrand & 2 Sub-units',
+      body: 'New logo by -iSM Branded Entertainment Agency with DICEBLUE (Blue Flame) and DICERED (Heartbeat Pulse).',
     },
   },
   'chapter-6': {
     kicker: 'Chapter 6 · Live Stages',
     title: 'The Mystic Roll and Domestic & International Tours',
-    subtitle: 'Solo concerts, nationwide fancon tour, and international stages',
+    subtitle:
+      'Solo concerts, 4-region Thailand fancon tour, album concert, and international stages',
     location: '2025 – 2026',
     paragraphs: [
-      'Live milestones began with the 1st Anniversary Fancon “DICE YEAR ONE: Birthday but with DICE” at MGI Hall, Bravo BKK (19 Mar 2025), followed by their first full solo concert “DICE THE FIRST CONCERT : THE MYSTIC ROLL” at Thunder Dome (6 Sep 2025) and the 2nd Anniversary Fancon “DICE YEAR TWO” at Thunder Dome (21 Mar 2026).',
-      'From August to September 2026, DICE embarked on “DICE THE ENTERTAINER : THE 1st THAILAND FANCON TOUR” across Hat Yai (22 Aug), Phitsanulok (5 Sep), Korat (12 Sep), and Chiang Mai (26 Sep), performed at “SONRAY Showcase 2026” (8 Oct 2026), and brought “The DICEcovery” overseas to Ho Chi Minh City (29 Aug 2026) and Taipei (21 Nov 2026).',
+      'Live milestones in Thailand began with the 1st Anniversary Fancon “DICE YEAR ONE: Birthday but with DICE 1ST ANNIVERSARY FANCON” at MGI Hall, Bravo BKK (19 Mar 2025).',
+      'Followed by their first full-scale solo concert “DICE THE FIRST CONCERT : THE MYSTIC ROLL Presented by Gangnam Clinic” at Thunder Dome, Muang Thong Thani (6 Sep 2025).',
+      'And the 2nd Anniversary Fancon “DICE YEAR TWO : ใหญ่แล้ว สิเฮ็ดหยังก็ไดซ์ THE 2ND ANNIVERSARY FANCON” at Thunder Dome (21 Mar 2026).',
+      'Following the 15-province DICE Busking Tour across Thailand from 16 May to 16 June 2026, DICE embarked on their first 4-region nationwide fancon tour “DICE THE ENTERTAINER : THE 1st THAILAND FANCON TOUR” across 4 provinces:\nHat Yai (22 August 2026 at Central Hatyai)\nPhitsanulok (5 September 2026 at King Naresuan the Great Exhibition and Convention Center (KNECC))\nKorat (12 September 2026 at Central Korat)\nand Chiang Mai (26 September 2026 at Chiang Mai University Auditorium)',
+      'Continued with “SONRAY Showcase 2026” on 8 October 2026 at ICONSIAM Hall, 7th Floor, ICONSIAM, Bangkok.',
+      'Followed by “DICE ALBUM CONCERT by CAT ALBUM” on 24 October 2026 at IDEA LIVE, BRAVO BKK, presenting full-performance renditions of their album tracks together with fans.',
+      'Alongside overseas fancon tour dates:\n“DICE FANCON : The DICEcovery in Ho Chi Minh City” (29 August 2026)\nand “DICE FANCON : The DICEcovery in Taipei” (21 November 2026)',
     ],
     marginNote: {
       code: 'Note 06',
       label: 'Concerts & Fancons',
-      body: 'All 10 major concert and fancon records are cataloged in Section 6 below.',
+      body: 'All 11 major concert and fancon records are cataloged in Section 6 below.',
     },
   },
 };

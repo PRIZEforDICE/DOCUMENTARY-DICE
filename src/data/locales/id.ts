@@ -417,6 +417,13 @@ export const ID_LOCALE: LocaleDataOverrides = {
       description:
         'Panggung showcase gabungan yang menampilkan aksi panggung DICE bersama unit DICEBLUE dan DICERED.',
     },
+    'cat-album-concert': {
+      date: '24 Oktober 2026',
+      venue: 'IDEA LIVE, BRAVO BKK',
+      type: 'Album Concert',
+      description:
+        'Konser penuh yang membawakan lagu-lagu album melalui pertunjukan panggung lengkap bersama penggemar.',
+    },
     'dicecovery-taipei': {
       date: '21 November 2026',
       venue: 'HANA SPACE, Taipei, Taiwan',
@@ -673,31 +680,41 @@ export const ID_LOCALE: LocaleDataOverrides = {
     'chapter-5': {
       kicker: 'Bab 5 · Babak Baru 2026',
       title: 'Identitas Baru 2026, Dua Sub-Unit, dan Karya Mutakhir',
-      subtitle: 'Pembaruan identitas, unit DICEBLUE & DICERED, serta rilisan 2026',
+      subtitle:
+        'Rebranding oleh -iSM Branded Entertainment Agency, unit DICEBLUE & DICERED, serta Busking Tour Thailand',
       location: '2026',
       paragraphs: [
-        'Pada tahun 2026, DICE memperkenalkan identitas visual baru dan merilis single formasi penuh meliputi “SWIPE UP” (14 Jan), “แค่อกยังไม่เท่าไหล่ (Not That Bad)” (25 Feb), “SEASON” (24 Mar), dan “โซ๊ะ เดิ้น (SO DERN)” (1 Apr).',
-        'Dua sub-unit beranggotakan 5 orang pun resmi debut: DICEBLUE (JAY, ALEX, JISANG, OBO, CHEESE) lewat “ลองกอด (smoke)” dan “รอ SIS (TER)”, serta DICERED (MIN, APO, MADDOC, OTTO, FRAME) melalui “ล็อกเป้า (LOCK PAO)” dan “สอนที (Teach Me)”.',
+        'Pada tahun 2026, DICE membuka babak baru dengan pembaruan Brand Identity dan logo yang dirancang oleh -iSM Branded Entertainment Agency, terinspirasi dari simbol “dadu” untuk mencerminkan kedewasaan musik, performa, dan karakter sepuluh anggotanya.',
+        'Logo baru berkembang dari bentuk dadu tiga dimensi menjadi Grid System yang simetris dan bersih membentuk kata “DICE”, menyembunyikan siluet dadu di dalam ruang negatif huruf “C” serta garis miring ke atas pada huruf “I” dan “E” sebagai lambang momentum lemparan dadu ke depan.',
+        'DICEBLUE — The Calm Shades of DICE (JAY, ALEX, JISANG, OBO, CHEESE) mengusung konsep “BLUE FLAME” yang panas membara namun tenang penuh misteri, mendistorsi kontur api menjadi tipografi Grid System dan merilis “ลองกอด (smoke)” serta “รอ SIS (TER)”.',
+        'DICERED — The Energetic Shades of DICE (MIN, APO, MADDOC, OTTO, FRAME) mengusung konsep “HEARTBEAT PULSE” penuh adrenalin dengan distorsi grid monitor detak jantung yang tajam dan dinamis, serta merilis “ล็อกเป้า (LOCK PAO)” dan “สอนที (Teach Me)”.',
+        'Dalam formasi penuh, DICE merilis “SWIPE UP” (14 Jan), “แค่อกยังไม่เท่าไหล่ (Not That Bad)” (25 Feb), “SEASON” (24 Mar), dan “โซ๊ะ เดิ้น (SO DERN)” (1 Apr), sekaligus menggelar DICE Busking Tour ke 15 provinsi di seluruh Thailand (16 Mei – 16 Juni 2026) menjelang tur fancon penuh.',
       ],
       marginNote: {
         code: 'Catatan 05',
-        label: 'Dua Sub-Unit',
-        body: 'DICEBLUE (5 anggota) & DICERED (5 anggota) lahir bersama identitas baru 2026.',
+        label: 'Rebrand & 2 Sub-Unit',
+        body: 'Logo baru karya -iSM Branded Entertainment Agency bersama DICEBLUE (Blue Flame) & DICERED (Heartbeat Pulse).',
       },
     },
     'chapter-6': {
       kicker: 'Bab 6 · Panggung Konser',
       title: 'The Mystic Roll hingga Tur Nasional & Internasional',
-      subtitle: 'Konser tunggal, tur fancon Thailand, dan panggung Asia',
+      subtitle:
+        'Konser tunggal, tur fancon 4 wilayah Thailand, konser album, dan panggung Asia',
       location: '2025 – 2026',
       paragraphs: [
-        'Tonggak panggung dimulai dari fancon ulang tahun pertama “DICE YEAR ONE” di MGI Hall (19 Mar 2025), berlanjut ke konser solo pertama “THE MYSTIC ROLL” di Thunder Dome (6 Sep 2025) serta “DICE YEAR TWO” (21 Mar 2026).',
-        'Sepanjang Agustus–September 2026, DICE menuntaskan tur fancon 4 kota di Thailand (Hat Yai, Phitsanulok, Korat, Chiang Mai), tampil dalam “SONRAY Showcase 2026” (8 Okt 2026), serta menggelar fancon luar negeri di Kota Ho Chi Minh (29 Agt 2026) dan Taipei (21 Nov 2026).',
+        'Rangkaian konser dan fancon di Thailand dimulai dari perayaan ulang tahun ke-1 “DICE YEAR ONE: Birthday but with DICE 1ST ANNIVERSARY FANCON” di MGI Hall, Bravo BKK (19 Maret 2025).',
+        'Dilanjutkan dengan konser solo penuh pertama “DICE THE FIRST CONCERT : THE MYSTIC ROLL Presented by Gangnam Clinic” di Thunder Dome, Muang Thong Thani (6 September 2025).',
+        'Serta fancon ulang tahun ke-2 “DICE YEAR TWO : ใหญ่แล้ว สิเฮ็ดหยังก็ไดซ์ THE 2ND ANNIVERSARY FANCON” di Thunder Dome (21 Maret 2026).',
+        'Sepanjang 2026, usai menyelesaikan DICE Busking Tour di 15 provinsi Thailand pada 16 Mei – 16 Juni 2026, DICE menggelar tur fancon nasional pertamanya “DICE THE ENTERTAINER : THE 1st THAILAND FANCON TOUR” di 4 wilayah:\nHat Yai (22 Agustus 2026 di Central Hatyai)\nPhitsanulok (5 September 2026 di KNECC)\nKorat (12 September 2026 di Central Korat)\ndan Chiang Mai (26 September 2026 di Auditorium Universitas Chiang Mai)',
+        'Berlanjut dengan panggung “SONRAY Showcase 2026” pada 8 Oktober 2026 di ICONSIAM Hall lantai 7, ICONSIAM, Bangkok.',
+        'Konser “DICE ALBUM CONCERT by CAT ALBUM” pada 24 Oktober 2026 di IDEA LIVE, BRAVO BKK untuk membawakan lagu-lagu album dalam pertunjukan penuh bersama penggemar.',
+        'Serta tur fancon luar negeri:\n“DICE FANCON : The DICEcovery in Ho Chi Minh City” (29 Agustus 2026)\ndan “DICE FANCON : The DICEcovery in Taipei” (21 November 2026)',
       ],
       marginNote: {
         code: 'Catatan 06',
         label: 'Konser & Fancon',
-        body: 'Catatan lengkap 10 panggung konser tercantum pada Bagian 6 di bawah.',
+        body: 'Catatan lengkap 11 panggung konser tercantum pada Bagian 6 di bawah.',
       },
     },
   },

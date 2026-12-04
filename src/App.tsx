@@ -826,7 +826,7 @@ export default function App() {
                             {chapter.paragraphs.map((para, idx) => (
                               <p
                                 key={idx}
-                                className={`text-[15px] sm:text-[17px] leading-[1.88] sm:leading-[1.92] text-[#24201B] max-w-[64ch] ${
+                                className={`text-[15px] sm:text-[17px] leading-[1.88] sm:leading-[1.92] text-[#24201B] max-w-[64ch] whitespace-pre-line ${
                                   idx === 0
                                     ? 'first-letter:font-codex-display first-letter:text-[1.48em] first-letter:font-medium first-letter:leading-none first-letter:text-[#7A241A]'
                                     : ''

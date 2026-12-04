@@ -417,6 +417,13 @@ export const VI_LOCALE: LocaleDataOverrides = {
       description:
         'Sân khấu showcase quy tụ màn trình diễn trực tiếp của DICE cùng hai nhóm nhỏ DICEBLUE và DICERED.',
     },
+    'cat-album-concert': {
+      date: '24 Tháng 10, 2026',
+      venue: 'IDEA LIVE, Dự án BRAVO BKK',
+      type: 'Album Concert',
+      description:
+        'Đêm nhạc trình diễn trọn vẹn các ca khúc trong album cùng người hâm mộ.',
+    },
     'dicecovery-taipei': {
       date: '21 Tháng 11, 2026',
       venue: 'HANA SPACE, Đài Bắc, Đài Loan',
@@ -673,31 +680,41 @@ export const VI_LOCALE: LocaleDataOverrides = {
     'chapter-5': {
       kicker: 'Chương 5 · Kỷ Nguyên Mới 2026',
       title: 'Đổi Mới Hình Ảnh 2026 Và Sự Ra Đời Của Hai Nhóm Nhỏ',
-      subtitle: 'Bộ nhận diện mới, hai unit DICEBLUE & DICERED cùng loạt ca khúc 2026',
+      subtitle:
+        'Bộ nhận diện bởi -iSM Branded Entertainment Agency, DICEBLUE & DICERED và Busking Tour khắp Thái Lan',
       location: '2026',
       paragraphs: [
-        'Năm 2026 đánh dấu diện mạo mới của DICE với logo cập nhật cùng các đĩa đơn đủ đội hình gồm “SWIPE UP” (14/01), “แค่อกยังไม่เท่าไหล่ (Not That Bad)” (25/02), “SEASON” (24/03) và “โซ๊ะ เดิ้น (SO DERN)” (01/04).',
-        'Hai nhóm nhỏ 5 thành viên chính thức ra mắt: DICEBLUE (JAY, ALEX, JISANG, OBO, CHEESE) với “ลองกอด (smoke)” và “รอ SIS (TER)”, cùng DICERED (MIN, APO, MADDOC, OTTO, FRAME) qua “ล็อกเป้า (LOCK PAO)” và “สอนที (Teach Me)”.',
+        'Năm 2026 mở ra chương mới với bộ nhận diện thương hiệu và logo do -iSM Branded Entertainment Agency thiết kế, lấy hình tượng “xúc xắc” làm nguồn cảm hứng chủ đạo phản ánh sự trưởng thành của cả 10 thành viên.',
+        'Logo mới phát triển từ khối xúc xắc 3D thành hệ thống Grid System cân đối tạo nên chữ “DICE”, ẩn khối xúc xắc trong khoảng âm (Negative Space) của chữ “C” cùng nét vát chéo hướng lên ở chữ “I” và “E” tượng trưng cho đà lăn tiến về phía trước.',
+        'DICEBLUE — The Calm Shades of DICE (JAY, ALEX, JISANG, OBO, CHEESE) lấy ý tưởng “BLUE FLAME” (ngọn lửa xanh nhiệt độ cao nhưng điềm tĩnh cuốn hút), biến tấu đường nét ngọn lửa vào Grid System và ra mắt “ลองกอด (smoke)” cùng “รอ SIS (TER)”.',
+        'DICERED — The Energetic Shades of DICE (MIN, APO, MADDOC, OTTO, FRAME) lấy ý tưởng “HEARTBEAT PULSE” (nhịp tim bùng nổ adrenaline) từ lưới màn hình đo nhịp tim, gắn liền với “ล็อกเป้า (LOCK PAO)” và “สอนที (Teach Me)”.',
+        'Đội hình đầy đủ phát hành “SWIPE UP” (14/01), “แค่อกยังไม่เท่าไหล่ (Not That Bad)” (25/02), “SEASON” (24/03) và “โซ๊ะ เดิ้น (SO DERN)” (01/04), đồng thời thực hiện DICE Busking Tour qua 15 tỉnh thành khắp Thái Lan (16/05 – 16/06/2026) trước thềm tour fancon.',
       ],
       marginNote: {
         code: 'Ghi Chép 05',
-        label: 'Hai Nhóm Nhỏ',
-        body: 'DICEBLUE (5 thành viên) & DICERED (5 thành viên) song hành từ năm 2026.',
+        label: 'Tái Định Vị & 2 Unit',
+        body: 'Logo mới do -iSM Branded Entertainment Agency thiết kế cùng DICEBLUE (Blue Flame) & DICERED (Heartbeat Pulse).',
       },
     },
     'chapter-6': {
       kicker: 'Chương 6 · Sân Khấu Trực Tiếp',
       title: 'Từ The Mystic Roll Đến Các Chặng Tour Trong Và Ngoài Nước',
-      subtitle: 'Concert riêng, tour fancon xuyên Thái Lan và châu Á',
+      subtitle:
+        'Concert riêng, tour fancon 4 vùng Thái Lan, album concert và sân khấu châu Á',
       location: '2025 – 2026',
       paragraphs: [
-        'Các cột mốc sân khấu khởi nguồn từ fancon 1 năm “DICE YEAR ONE” tại MGI Hall (19/03/2025), nối tiếp bởi concert độc quyền đầu tiên “THE MYSTIC ROLL” tại Thunder Dome (06/09/2025) và “DICE YEAR TWO” (21/03/2026).',
-        'Tháng 8–9/2026, nhóm hoàn thành tour fancon 4 tỉnh Thái Lan (Hat Yai, Phitsanulok, Korat, Chiang Mai), góp mặt tại “SONRAY Showcase 2026” (08/10/2026) và mang “The DICEcovery” tới TP. Hồ Chí Minh (29/08/2026) cùng Đài Bắc (21/11/2026).',
+        'Chuỗi concert và fancon tại Thái Lan mở màn bằng sự kiện kỷ niệm 1 năm “DICE YEAR ONE: Birthday but with DICE 1ST ANNIVERSARY FANCON” tại MGI Hall, Bravo BKK (19/03/2025).',
+        'Tiếp nối bởi concert độc quyền quy mô đầy đủ đầu tiên “DICE THE FIRST CONCERT : THE MYSTIC ROLL Presented by Gangnam Clinic” tại Thunder Dome, Muang Thong Thani (06/09/2025).',
+        'Và đêm fancon kỷ niệm 2 năm “DICE YEAR TWO : ใหญ่แล้ว สิเฮ็ดหยังก็ไดซ์ THE 2ND ANNIVERSARY FANCON” tại Thunder Dome (21/03/2026).',
+        'Trong năm 2026, sau khi khép lại DICE Busking Tour qua 15 tỉnh thành Thái Lan từ ngày 16/05 đến 16/06/2026, nhóm thực hiện tour fancon toàn quốc đầu tiên “DICE THE ENTERTAINER : THE 1st THAILAND FANCON TOUR” tại 4 khu vực:\nHat Yai (22/08/2026 tại Central Hatyai)\nPhitsanulok (05/09/2026 tại KNECC)\nKorat (12/09/2026 tại Central Korat)\nvà Chiang Mai (26/09/2026 tại Hội trường Đại học Chiang Mai)',
+        'Tiếp nối là sân khấu “SONRAY Showcase 2026” ngày 08/10/2026 tại ICONSIAM Hall tầng 7, ICONSIAM, Bangkok.',
+        'Đêm diễn “DICE ALBUM CONCERT by CAT ALBUM” ngày 24/10/2026 tại IDEA LIVE, BRAVO BKK để trình diễn trọn vẹn các ca khúc trong album cùng người hâm mộ.',
+        'Cùng các chặng fancon quốc tế:\n“DICE FANCON : The DICEcovery in Ho Chi Minh City” (29/08/2026)\nvà “DICE FANCON : The DICEcovery in Taipei” (21/11/2026)',
       ],
       marginNote: {
         code: 'Ghi Chép 06',
         label: 'Concert & Fancon',
-        body: 'Tổng hợp 10 đêm diễn lớn được lưu trữ ở Phần 6 bên dưới.',
+        body: 'Tổng hợp 11 đêm diễn lớn được lưu trữ ở Phần 6 bên dưới.',
       },
     },
   },
