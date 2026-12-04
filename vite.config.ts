@@ -4,7 +4,12 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+process.env.RAYON_NUM_THREADS ??= '1';
+
 export default defineConfig(() => {
+  let resolvedOutDir = path.resolve(__dirname, 'dist');
+  let shouldCopyPublicDir = true;
+
   return {
     plugins: [
       react(),
@@ -15,19 +20,27 @@ export default defineConfig(() => {
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
+        configResolved(config) {
+          resolvedOutDir = path.resolve(config.root, config.build.outDir);
+          shouldCopyPublicDir = config.build.copyPublicDir !== false;
+        },
         closeBundle(error?: Error): void {
-          if (error) {
+          if (error || !shouldCopyPublicDir) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+          const distAssets = path.resolve(resolvedOutDir, 'src/assets');
+          if (fs.existsSync(resolvedOutDir) && fs.existsSync(srcAssets)) {
+            fs.rmSync(distAssets, {recursive: true, force: true});
+            fs.mkdirSync(path.dirname(distAssets), {recursive: true});
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
         },
       },
     ],
+    build: {
+      emptyOutDir: true,
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
