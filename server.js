@@ -37,6 +37,7 @@ async function triggerFallbackBuildIfMissing() {
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
 // Health check registered first before static files / catch-all
 app.get('/health', (_req, res) => {
@@ -67,8 +68,17 @@ app.use(
   })
 );
 
-app.get('*', (_req, res, next) => {
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    next();
+    return;
+  }
+
   if (fs.existsSync(indexHtmlPath)) {
+    if (req.path.startsWith('/assets/')) {
+      res.status(404).type('text/plain; charset=utf-8').send('Asset not found');
+      return;
+    }
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.sendFile(indexHtmlPath, (err) => {
       if (err) next(err);
@@ -79,11 +89,11 @@ app.get('*', (_req, res, next) => {
   void triggerFallbackBuildIfMissing();
   res
     .status(200)
-    .type('text/plain; charset=utf-8')
+    .type('text/html; charset=utf-8')
     .send(
       buildErrorMessage
-        ? `Build pending or failed: ${buildErrorMessage}. Please run "npm run build" (Node 20+ recommended) and restart the app.`
-        : 'Application is preparing production assets. Please refresh in a few seconds.'
+        ? `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Build Error</title></head><body style="font-family:sans-serif;padding:2rem;"><h1>Build pending or failed</h1><p>${buildErrorMessage.replace(/[<>&"]/g, '')}</p><p>Please run <code>npm run build</code> (Node 20+ recommended) and restart the app.</p></body></html>`
+        : '<!doctype html><html lang="th"><head><meta charset="utf-8"><meta http-equiv="refresh" content="3"><title>Preparing Application...</title></head><body style="font-family:sans-serif;padding:2rem;background:#EFE8D8;color:#1C1915;"><p>Application is preparing production assets. Refreshing automatically...</p></body></html>'
     );
 });
 
