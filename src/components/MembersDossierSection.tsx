@@ -14,7 +14,8 @@ interface SectionLangProps {
   lang: Language;
 }
 
-export const MembersRosterBoard: React.FC<SectionLangProps> = ({ lang }) => {
+export const MembersRosterBoard: React.FC<SectionLangProps> = React.memo(
+  ({ lang }) => {
   const [unitFilter, setUnitFilter] = useState<
     'all' | 'DICEBLUE' | 'DICERED' | 'leader'
   >('all');
@@ -114,9 +115,10 @@ export const MembersRosterBoard: React.FC<SectionLangProps> = ({ lang }) => {
       </div>
     </div>
   );
-};
+});
 
-export const MembersLedgerSection: React.FC<SectionLangProps> = ({ lang }) => {
+export const MembersLedgerSection: React.FC<SectionLangProps> = React.memo(
+  ({ lang }) => {
   const t = UI_COPY[lang].members;
 
   return (
@@ -137,17 +139,15 @@ export const MembersLedgerSection: React.FC<SectionLangProps> = ({ lang }) => {
       </div>
     </section>
   );
-};
+});
 
 interface SinglesCatalogSectionProps {
   lang: Language;
   onOpenSongMeanings?: () => void;
 }
 
-export const SinglesCatalogSection: React.FC<SinglesCatalogSectionProps> = ({
-  lang,
-  onOpenSongMeanings,
-}) => {
+export const SinglesCatalogSection: React.FC<SinglesCatalogSectionProps> =
+  React.memo(({ lang, onOpenSongMeanings }) => {
   const [filterMode, setFilterMode] = useState<
     'all' | '2024' | '2025' | '2026' | 'DICEBLUE' | 'DICERED'
   >('all');
@@ -167,7 +167,7 @@ export const SinglesCatalogSection: React.FC<SinglesCatalogSectionProps> = ({
     <section
       id="singles"
       aria-label={t.sectionAria}
-      className="scroll-mt-20 py-12 sm:py-16 lg:py-20"
+      className="scroll-mt-20 codex-lazy-section py-12 sm:py-16 lg:py-20"
     >
       <div className="max-w-[1160px] mx-auto px-4 sm:px-6">
         <CodexFolioHeader
@@ -256,18 +256,19 @@ export const SinglesCatalogSection: React.FC<SinglesCatalogSectionProps> = ({
       </div>
     </section>
   );
-};
+});
 
-export const AlbumsSection: React.FC<SectionLangProps> = ({ lang }) => {
-  const t = UI_COPY[lang].albums;
-  const albums = useMemo(() => getAlbumsCatalog(lang), [lang]);
+export const AlbumsSection: React.FC<SectionLangProps> = React.memo(
+  ({ lang }) => {
+    const t = UI_COPY[lang].albums;
+    const albums = useMemo(() => getAlbumsCatalog(lang), [lang]);
 
-  return (
-    <section
-      id="albums"
-      aria-label={t.sectionAria}
-      className="scroll-mt-20 bg-[#E8DFCD]/65 border-y border-[#B7AA92] py-12 sm:py-16 lg:py-20"
-    >
+    return (
+      <section
+        id="albums"
+        aria-label={t.sectionAria}
+        className="scroll-mt-20 codex-lazy-section bg-[#E8DFCD]/65 border-y border-[#B7AA92] py-12 sm:py-16 lg:py-20"
+      >
       <div className="max-w-[1160px] mx-auto px-4 sm:px-6">
         <CodexFolioHeader
           folioCode={t.folioCode}
@@ -287,6 +288,8 @@ export const AlbumsSection: React.FC<SectionLangProps> = ({ lang }) => {
                     src={album.coverSrc}
                     alt={album.coverAlt}
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-auto object-contain block"
                   />
                 </div>
@@ -330,27 +333,26 @@ export const AlbumsSection: React.FC<SectionLangProps> = ({ lang }) => {
       </div>
     </section>
   );
-};
+});
 
-export const ConcertsAndStagesSection: React.FC<SectionLangProps> = ({
-  lang,
-}) => {
-  const t = UI_COPY[lang].concerts;
-  const concerts = useMemo(() => getAllDiceConcerts(lang), [lang]);
-  const collab = useMemo(() => getBusdiceCollabSession(lang), [lang]);
+export const ConcertsAndStagesSection: React.FC<SectionLangProps> = React.memo(
+  ({ lang }) => {
+    const t = UI_COPY[lang].concerts;
+    const concerts = useMemo(() => getAllDiceConcerts(lang), [lang]);
+    const collab = useMemo(() => getBusdiceCollabSession(lang), [lang]);
 
-  const splitIndex = Math.ceil(concerts.length / 2);
-  const concertColumns = [
-    concerts.slice(0, splitIndex),
-    concerts.slice(splitIndex),
-  ];
+    const splitIndex = Math.ceil(concerts.length / 2);
+    const concertColumns = [
+      concerts.slice(0, splitIndex),
+      concerts.slice(splitIndex),
+    ];
 
-  return (
-    <section
-      id="concerts"
-      aria-label={t.sectionAria}
-      className="scroll-mt-20 py-12 sm:py-16 lg:py-20"
-    >
+    return (
+      <section
+        id="concerts"
+        aria-label={t.sectionAria}
+        className="scroll-mt-20 codex-lazy-section py-12 sm:py-16 lg:py-20"
+      >
       <div className="max-w-[1160px] mx-auto px-4 sm:px-6">
         <CodexFolioHeader
           folioCode={t.folioCode}
@@ -442,4 +444,4 @@ export const ConcertsAndStagesSection: React.FC<SectionLangProps> = ({
       </div>
     </section>
   );
-};
+});

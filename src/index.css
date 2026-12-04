@@ -15,6 +15,12 @@
     color: #1C1915;
   }
 
+  button,
+  a,
+  [role='tab'] {
+    touch-action: manipulation;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -84,4 +90,11 @@
   margin: 0 0.5rem;
   position: relative;
   top: -0.28em;
+}
+
+@supports (content-visibility: auto) {
+  .codex-lazy-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
+  }
 }

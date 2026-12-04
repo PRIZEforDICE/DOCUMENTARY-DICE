@@ -9,10 +9,8 @@ interface SongMeaningsPageProps {
   onBackToCodex: () => void;
 }
 
-export const SongMeaningsPage: React.FC<SongMeaningsPageProps> = ({
-  lang,
-  onBackToCodex,
-}) => {
+export const SongMeaningsPage: React.FC<SongMeaningsPageProps> = React.memo(
+  ({ lang, onBackToCodex }) => {
   const [filterMode, setFilterMode] = useState<
     'all' | '2024' | '2025' | '2026' | 'DICEBLUE' | 'DICERED'
   >('all');
@@ -68,6 +66,7 @@ export const SongMeaningsPage: React.FC<SongMeaningsPageProps> = ({
               <img
                 src={OFFICIAL_ASSETS.siteLogoBlack}
                 alt="PRIZE FOR DICE | DOCUMENTARY"
+                decoding="async"
                 className="h-10 sm:h-14 w-auto block"
               />
             </div>
@@ -217,6 +216,7 @@ export const SongMeaningsPage: React.FC<SongMeaningsPageProps> = ({
                                   src={song.groupPhoto.src}
                                   alt={song.groupPhoto.alt}
                                   loading="lazy"
+                                  decoding="async"
                                   className={`w-full ${groupAspectClass} object-cover block`}
                                 />
                               </button>
@@ -237,6 +237,7 @@ export const SongMeaningsPage: React.FC<SongMeaningsPageProps> = ({
                                     src={photo.src}
                                     alt={photo.alt}
                                     loading="lazy"
+                                    decoding="async"
                                     className={`w-full ${aspectClass} object-cover block`}
                                   />
                                 </button>
@@ -312,6 +313,7 @@ export const SongMeaningsPage: React.FC<SongMeaningsPageProps> = ({
             <img
               src={zoomedPhoto.src}
               alt={zoomedPhoto.alt}
+              decoding="async"
               className="w-full max-h-[82vh] object-contain block"
             />
           </div>
@@ -319,4 +321,4 @@ export const SongMeaningsPage: React.FC<SongMeaningsPageProps> = ({
       )}
     </section>
   );
-};
+});

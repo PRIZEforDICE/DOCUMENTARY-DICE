@@ -13,14 +13,15 @@ interface DocumentaryImageProps {
   className?: string;
 }
 
-export const DocumentaryImage: React.FC<DocumentaryImageProps> = ({
-  photo,
-  lang = 'th',
-  darkSurface = false,
-  onInspect,
-  priority = false,
-  className = '',
-}) => {
+export const DocumentaryImage: React.FC<DocumentaryImageProps> = React.memo(
+  ({
+    photo,
+    lang = 'th',
+    darkSurface = false,
+    onInspect,
+    priority = false,
+    className = '',
+  }) => {
   const [hasError, setHasError] = useState(false);
   const t = UI_COPY[lang].image;
 
@@ -63,6 +64,8 @@ export const DocumentaryImage: React.FC<DocumentaryImageProps> = ({
               alt={photo.alt}
               referrerPolicy="no-referrer"
               loading={priority ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={priority ? 'high' : undefined}
               onError={() => setHasError(true)}
               className={`w-full h-full ${
                 useContain ? 'object-contain bg-[#11100E]' : 'object-cover'
@@ -139,4 +142,4 @@ export const DocumentaryImage: React.FC<DocumentaryImageProps> = ({
       </figcaption>
     </figure>
   );
-};
+});

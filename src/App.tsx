@@ -1,4 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -11,11 +19,14 @@ import {
 import {
   DieFace,
   DocumentaryChapter,
+  DocumentaryPhoto,
   OFFICIAL_ASSETS,
 } from './data/documentaryData';
 import {
+  ensureLocaleLoaded,
   getDocumentaryChapters,
   getDocumentaryPhotos,
+  isLocaleLoaded,
   Language,
   LANGUAGE_OPTIONS,
   UI_COPY,
@@ -30,23 +41,375 @@ import {
   MembersRosterBoard,
   SinglesCatalogSection,
 } from './components/MembersDossierSection';
-import { LightboxModal } from './components/LightboxModal';
-import { SongMeaningsPage } from './components/SongMeaningsPage';
+import { GuestbookSection } from './components/GuestbookSection';
 
-interface ReflectionNote {
-  id: string;
-  author: string;
-  message: string;
-  createdAt: string;
-}
+const LightboxModal = lazy(() =>
+  import('./components/LightboxModal').then((m) => ({
+    default: m.LightboxModal,
+  }))
+);
 
-const INITIAL_REFLECTIONS: ReflectionNote[] = [];
+const SongMeaningsPage = lazy(() =>
+  import('./components/SongMeaningsPage').then((m) => ({
+    default: m.SongMeaningsPage,
+  }))
+);
 
-const STORAGE_KEY = 'dice-codex-prize-notes-v4';
 const LANG_STORAGE_KEY = 'dice-codex-lang-v1';
 
+interface ChronicleChaptersSectionProps {
+  lang: Language;
+  chapters: DocumentaryChapter[];
+  photos: DocumentaryPhoto[];
+  onOpenSongMeanings: () => void;
+  onInspectPhoto: (photo: DocumentaryPhoto) => void;
+  onJumpToFace: (face: DieFace) => void;
+}
+
+const ChronicleChaptersSection: React.FC<ChronicleChaptersSectionProps> =
+  React.memo(
+    ({
+      lang,
+      chapters,
+      photos,
+      onOpenSongMeanings,
+      onInspectPhoto,
+      onJumpToFace,
+    }) => {
+      const t = UI_COPY[lang].chronicle;
+
+      const photoById = useMemo(() => {
+        const map = new Map<string, DocumentaryPhoto>();
+        for (const p of photos) {
+          map.set(p.id, p);
+        }
+        return map;
+      }, [photos]);
+
+      return (
+        <section
+          id="chronicle"
+          aria-label={t.sectionAria}
+          className="scroll-mt-20 max-w-[1160px] mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-24"
+        >
+          <CodexFolioHeader
+            folioCode={t.folioCode}
+            sectionTag={t.sectionTag}
+            title={t.title}
+            subtitle={t.subtitle}
+          />
+
+          <div className="mt-8 sm:mt-12 space-y-10 sm:space-y-12">
+            {chapters.map((chapter, chapterIdx) => {
+              const chapterPhotos = (chapter.photoIds ?? [])
+                .map((id) => photoById.get(id))
+                .filter((p): p is DocumentaryPhoto => Boolean(p));
+
+              const photoSplit = Math.ceil(chapterPhotos.length / 2);
+
+              return (
+                <React.Fragment key={chapter.id}>
+                  {chapterIdx > 0 && (
+                    <CodexChapterDivider
+                      face={chapter.face}
+                      label={`${t.dividerPrefix} ${chapter.thaiNumeral}`}
+                    />
+                  )}
+
+                  <article
+                    id={chapter.id}
+                    className="scroll-mt-24 codex-folio-leaf p-4 sm:p-10 lg:p-12"
+                  >
+                    {/* Running Leaf Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pb-4 border-b border-[#D8CEB9] text-xs text-[#5E5446]">
+                      <div className="flex items-center gap-2.5 sm:gap-3">
+                        <DiePipIcon
+                          face={chapter.face}
+                          size={20}
+                          variant="cinnabar"
+                        />
+                        <span className="font-medium text-[#7A241A]">
+                          {chapter.kicker}
+                        </span>
+                      </div>
+                      <span className="font-archive-mono text-[11px]">
+                        {t.folioLeafPrefix} {chapter.thaiNumeral} ·{' '}
+                        {chapter.location}
+                      </span>
+                    </div>
+
+                    <div className="mt-5 sm:mt-6 max-w-3xl pb-5 sm:pb-6 border-b border-[#E5DEC9]">
+                      <h3 className="font-codex-display text-xl sm:text-3xl font-medium leading-[1.35] text-[#1C1915] text-balance">
+                        {chapter.title}
+                      </h3>
+                      <p className="mt-2 text-sm sm:text-lg text-[#524C42]">
+                        {chapter.subtitle}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                      <div className="lg:col-span-8 space-y-5 sm:space-y-6">
+                        {chapter.paragraphs.map((para, idx) => (
+                          <p
+                            key={idx}
+                            className={`text-[15px] sm:text-[17px] leading-[1.88] sm:leading-[1.92] text-[#24201B] max-w-[64ch] whitespace-pre-line ${
+                              idx === 0
+                                ? 'first-letter:font-codex-display first-letter:text-[1.48em] first-letter:font-medium first-letter:leading-none first-letter:text-[#7A241A]'
+                                : ''
+                            }`}
+                          >
+                            {para}
+                          </p>
+                        ))}
+
+                        {chapter.id === 'chapter-3' && (
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={onOpenSongMeanings}
+                              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] text-xs sm:text-sm font-normal border border-[#7A241A] bg-[#7A241A] text-[#F4EFE6] hover:bg-[#5E1B13] transition-colors cursor-pointer whitespace-nowrap"
+                            >
+                              <span>{t.clickToViewSongMeanings}</span>
+                              <ArrowUpRight
+                                className="w-4 h-4"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        )}
+
+                        {chapter.id === 'chapter-4' && (
+                          <MembersRosterBoard lang={lang} />
+                        )}
+
+                        {chapterPhotos.length === 1 && (
+                          <div className="pt-3 sm:pt-4">
+                            <DocumentaryImage
+                              photo={chapterPhotos[0]}
+                              lang={lang}
+                              onInspect={onInspectPhoto}
+                            />
+                          </div>
+                        )}
+
+                        {chapterPhotos.length === 3 && (
+                          <div className="pt-3 sm:pt-4 grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
+                            {chapterPhotos.map((photo) => (
+                              <DocumentaryImage
+                                key={photo.id}
+                                photo={photo}
+                                lang={lang}
+                                onInspect={onInspectPhoto}
+                              />
+                            ))}
+                          </div>
+                        )}
+
+                        {chapterPhotos.length > 1 &&
+                          chapterPhotos.length !== 3 && (
+                            <div className="pt-3 sm:pt-4 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+                              {[
+                                chapterPhotos.slice(0, photoSplit),
+                                chapterPhotos.slice(photoSplit),
+                              ]
+                                .filter((col) => col.length > 0)
+                                .map((colPhotos, colIdx) => (
+                                  <div key={colIdx} className="space-y-6">
+                                    {colPhotos.map((photo) => (
+                                      <DocumentaryImage
+                                        key={photo.id}
+                                        photo={photo}
+                                        lang={lang}
+                                        onInspect={onInspectPhoto}
+                                      />
+                                    ))}
+                                  </div>
+                                ))}
+                            </div>
+                          )}
+                      </div>
+
+                      {/* Classical Marginalia Gloss */}
+                      <aside className="lg:col-span-4 lg:sticky lg:top-24">
+                        <div className="p-4 sm:p-5 border border-[#B7AA92] bg-[#EFE8D8]/75">
+                          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#CFC4AE]">
+                            <span className="font-archive-mono text-[11px] font-medium text-[#7A241A]">
+                              {t.marginaliaPrefix} · {chapter.marginNote.code}
+                            </span>
+                            <DiePipIcon
+                              face={chapter.face}
+                              size={15}
+                              variant="ink"
+                            />
+                          </div>
+                          <h4 className="mt-3 text-sm font-medium text-[#1C1915]">
+                            {chapter.marginNote.label}
+                          </h4>
+                          <p className="mt-2 text-[13px] leading-[1.82] text-[#453F35]">
+                            {chapter.marginNote.body}
+                          </p>
+
+                          {chapter.face < 6 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onJumpToFace((chapter.face + 1) as DieFace)
+                              }
+                              className="mt-4 pt-3 border-t border-[#CFC4AE] w-full min-h-[40px] text-left text-xs font-medium text-[#7A241A] hover:underline underline-offset-4 cursor-pointer flex items-center justify-between"
+                            >
+                              <span>
+                                {t.readNextPrefix} {chapter.face + 1}
+                              </span>
+                              <ArrowDown
+                                className="w-3.5 h-3.5"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          )}
+                        </div>
+                      </aside>
+                    </div>
+                  </article>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </section>
+      );
+    }
+  );
+
+interface GallerySectionProps {
+  lang: Language;
+  photos: DocumentaryPhoto[];
+  onInspectPhoto: (photo: DocumentaryPhoto) => void;
+}
+
+const GallerySection: React.FC<GallerySectionProps> = React.memo(
+  ({ lang, photos, onInspectPhoto }) => {
+    const [photoFilter, setPhotoFilter] = useState<
+      'all' | 'official' | 'identity' | 'concert'
+    >('all');
+
+    const t = UI_COPY[lang].gallery;
+
+    const filteredPhotos = useMemo(() => {
+      if (photoFilter === 'all') return photos;
+      return photos.filter((p) => p.category === photoFilter);
+    }, [photoFilter, photos]);
+
+    const columns = useMemo(() => {
+      const split = Math.ceil(filteredPhotos.length / 2);
+      return [
+        filteredPhotos.slice(0, split),
+        filteredPhotos.slice(split),
+      ].filter((col) => col.length > 0);
+    }, [filteredPhotos]);
+
+    return (
+      <section
+        id="gallery"
+        aria-label={t.sectionAria}
+        className="scroll-mt-20 codex-lazy-section bg-[#191714] text-[#EAE3D5] border-y border-[#38332B] py-12 sm:py-16 lg:py-24"
+      >
+        <div className="max-w-[1160px] mx-auto px-4 sm:px-6">
+          <div className="pb-6 border-b border-[#4B443A]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-5 mb-6 border-b border-[#342F28]">
+              <img
+                src={OFFICIAL_ASSETS.siteLogoWhite}
+                alt="PRIZE FOR DICE | DOCUMENTARY"
+                loading="lazy"
+                decoding="async"
+                className="h-10 sm:h-14 lg:h-16 w-auto self-start block"
+              />
+              <span className="font-archive-mono text-[11px] text-[#BEB6A6]">
+                {t.folioCode}
+              </span>
+            </div>
+
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
+              <div>
+                <p className="text-xs font-medium tracking-wider text-[#D8A66D]">
+                  {t.sectionTag}
+                </p>
+                <h2 className="mt-2 font-codex-display text-2xl sm:text-3xl font-medium text-[#F4EFE6] text-balance">
+                  {t.title}
+                </h2>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label={t.filterAria}
+                className="flex flex-wrap items-center gap-1 p-1 bg-[#24211C] border border-[#3E3830] shrink-0 self-start lg:self-auto max-w-full"
+              >
+                {[
+                  { id: 'all', label: t.tabs.all },
+                  { id: 'official', label: t.tabs.official },
+                  { id: 'identity', label: t.tabs.identity },
+                  { id: 'concert', label: t.tabs.concert },
+                ].map((tab) => {
+                  const active = photoFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() =>
+                        setPhotoFilter(
+                          tab.id as
+                            | 'all'
+                            | 'official'
+                            | 'identity'
+                            | 'concert'
+                        )
+                      }
+                      className={`px-3 sm:px-3.5 py-2 min-h-[38px] sm:min-h-0 text-xs font-normal transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
+                        active
+                          ? 'bg-[#F4EFE6] text-[#191714]'
+                          : 'text-[#BEB6A6] hover:text-[#F4EFE6]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 items-start">
+            {columns.map((columnPhotos, colIdx) => (
+              <div key={colIdx} className="space-y-8 sm:space-y-10">
+                {columnPhotos.map((photo) => (
+                  <div key={photo.id}>
+                    <div className="mb-2.5 flex items-center justify-between font-archive-mono text-[11px] text-[#9E9586]">
+                      <span>
+                        {photo.frameNumber} · {photo.categoryLabel}
+                      </span>
+                      <span>
+                        {t.chapterRefPrefix} {photo.faceRef}
+                      </span>
+                    </div>
+                    <DocumentaryImage
+                      photo={photo}
+                      lang={lang}
+                      darkSurface
+                      onInspect={onInspectPhoto}
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+);
+
 export default function App() {
-  const [lang, setLang] = useState<Language>(() => {
+  const [requestedLang, setRequestedLang] = useState<Language>(() => {
     try {
       const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
       if (saved && LANGUAGE_OPTIONS.some((option) => option.code === saved)) {
@@ -57,10 +420,15 @@ export default function App() {
     }
     return 'th';
   });
+  const [lang, setLang] = useState<Language>(() =>
+    isLocaleLoaded(requestedLang) ? requestedLang : 'th'
+  );
 
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const activeFaceRef = useRef<DieFace>(1);
 
   const [activePage, setActivePage] = useState<'codex' | 'song-meanings'>(() =>
     typeof window !== 'undefined' && window.location.hash === '#song-meanings'
@@ -68,50 +436,40 @@ export default function App() {
       : 'codex'
   );
   const [activeFace, setActiveFace] = useState<DieFace>(1);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  const [photoFilter, setPhotoFilter] = useState<
-    'all' | 'official' | 'identity' | 'concert'
-  >('all');
   const [lightboxPhotoId, setLightboxPhotoId] = useState<string | null>(null);
-
-  const [reflections, setReflections] = useState<ReflectionNote[]>(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as ReflectionNote[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // Ignore storage errors
-    }
-    return INITIAL_REFLECTIONS;
-  });
-  const [authorInput, setAuthorInput] = useState('');
-  const [messageInput, setMessageInput] = useState('');
-  const [formSavedNotice, setFormSavedNotice] = useState(false);
 
   const t = UI_COPY[lang];
   const chapters = useMemo(() => getDocumentaryChapters(lang), [lang]);
   const photos = useMemo(() => getDocumentaryPhotos(lang), [lang]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
-    } catch {
-      // Ignore storage errors
+    let cancelled = false;
+    if (isLocaleLoaded(requestedLang)) {
+      setLang(requestedLang);
+      return;
     }
-    document.documentElement.lang = lang;
-    document.title = t.pageTitle;
-  }, [lang, t.pageTitle]);
+    ensureLocaleLoaded(requestedLang).then(() => {
+      if (!cancelled) {
+        setLang(requestedLang);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [requestedLang]);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(reflections));
+      window.localStorage.setItem(LANG_STORAGE_KEY, requestedLang);
     } catch {
       // Ignore storage errors
     }
-  }, [reflections]);
+  }, [requestedLang]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle;
+  }, [lang, t.pageTitle]);
 
   useEffect(() => {
     if (!langMenuOpen) return;
@@ -135,24 +493,64 @@ export default function App() {
   }, [langMenuOpen]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const progress =
-        docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
-      setScrollProgress(progress);
+    let chapterPositions: Array<{ face: DieFace; top: number }> = [];
+    let maxScroll = 0;
+    let rafId = 0;
 
-      let current: DieFace = 1;
-      for (const ch of chapters) {
-        const el = document.getElementById(ch.id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 240) {
-            current = ch.face;
+    const measureLayout = () => {
+      maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      if (activePage !== 'codex') {
+        chapterPositions = [];
+        return;
+      }
+      const scrollY = window.scrollY;
+      chapterPositions = chapters
+        .map((ch) => {
+          const el = document.getElementById(ch.id);
+          return el
+            ? { face: ch.face, top: el.getBoundingClientRect().top + scrollY }
+            : null;
+        })
+        .filter((item): item is { face: DieFace; top: number } => item !== null);
+    };
+
+    const updateOnScroll = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      const progress =
+        maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+
+      if (activePage === 'codex' && chapterPositions.length > 0) {
+        let current: DieFace = 1;
+        const threshold = scrollY + 240;
+        for (let i = 0; i < chapterPositions.length; i++) {
+          if (chapterPositions[i].top <= threshold) {
+            current = chapterPositions[i].face;
           }
         }
+        if (current !== activeFaceRef.current) {
+          activeFaceRef.current = current;
+          setActiveFace(current);
+        }
       }
-      setActiveFace(current);
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateOnScroll);
+      }
+    };
+
+    const handleResize = () => {
+      measureLayout();
+      scheduleUpdate();
     };
 
     const handleHashChange = () => {
@@ -164,66 +562,92 @@ export default function App() {
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    measureLayout();
+    updateOnScroll();
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(handleResize)
+        : null;
+    resizeObserver?.observe(document.body);
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('hashchange', handleHashChange);
-    handleScroll();
+
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('hashchange', handleHashChange);
     };
-  }, [chapters]);
+  }, [chapters, activePage]);
 
-  const scrollToSection = (id: string) => {
+  const scrollToSection = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
+  }, []);
 
-  const openSongMeaningsPage = () => {
+  const openSongMeaningsPage = useCallback(() => {
     setMobileMenuOpen(false);
     setActivePage('song-meanings');
     if (window.location.hash !== '#song-meanings') {
       window.history.pushState(null, '', '#song-meanings');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const openCodexSection = (sectionId?: string) => {
-    setMobileMenuOpen(false);
-    if (activePage !== 'codex') {
-      setActivePage('codex');
+  const openCodexSection = useCallback(
+    (sectionId?: string) => {
+      setMobileMenuOpen(false);
+      if (activePage !== 'codex') {
+        setActivePage('codex');
+        if (sectionId) {
+          window.history.pushState(null, '', `#${sectionId}`);
+          window.setTimeout(() => scrollToSection(sectionId), 50);
+        } else {
+          window.history.pushState(null, '', '#prologue');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
       if (sectionId) {
-        window.history.pushState(null, '', `#${sectionId}`);
-        window.setTimeout(() => scrollToSection(sectionId), 50);
+        scrollToSection(sectionId);
       } else {
-        window.history.pushState(null, '', '#prologue');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      return;
-    }
+    },
+    [activePage, scrollToSection]
+  );
 
-    if (sectionId) {
-      scrollToSection(sectionId);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  const handleSelectChapter = useCallback(
+    (chapter: DocumentaryChapter) => {
+      activeFaceRef.current = chapter.face;
+      setActiveFace(chapter.face);
+      openCodexSection(chapter.id);
+    },
+    [openCodexSection]
+  );
 
-  const handleSelectChapter = (chapter: DocumentaryChapter) => {
-    setActiveFace(chapter.face);
-    openCodexSection(chapter.id);
-  };
+  const handleJumpToFace = useCallback(
+    (face: DieFace) => {
+      const found = chapters.find((c) => c.face === face);
+      if (found) handleSelectChapter(found);
+    },
+    [chapters, handleSelectChapter]
+  );
 
-  const handleJumpToFace = (face: DieFace) => {
-    const found = chapters.find((c) => c.face === face);
-    if (found) handleSelectChapter(found);
-  };
+  const handleInspectPhoto = useCallback((photo: DocumentaryPhoto) => {
+    setLightboxPhotoId(photo.id);
+  }, []);
 
-  const filteredPhotos = useMemo(() => {
-    if (photoFilter === 'all') return photos;
-    return photos.filter((p) => p.category === photoFilter);
-  }, [photoFilter, photos]);
+  const handleCloseLightbox = useCallback(() => {
+    setLightboxPhotoId(null);
+  }, []);
 
   const lightboxPhoto = useMemo(
     () =>
@@ -233,47 +657,43 @@ export default function App() {
     [lightboxPhotoId, photos]
   );
 
-  const handleLightboxNav = (direction: 'prev' | 'next') => {
-    if (!lightboxPhotoId) return;
-    const index = photos.findIndex((p) => p.id === lightboxPhotoId);
-    if (index === -1) return;
-    const nextIdx =
-      direction === 'next'
-        ? (index + 1) % photos.length
-        : (index - 1 + photos.length) % photos.length;
-    setLightboxPhotoId(photos[nextIdx].id);
-  };
+  const handleLightboxNav = useCallback(
+    (direction: 'prev' | 'next') => {
+      setLightboxPhotoId((currentId) => {
+        if (!currentId) return null;
+        const index = photos.findIndex((p) => p.id === currentId);
+        if (index === -1) return currentId;
+        const nextIdx =
+          direction === 'next'
+            ? (index + 1) % photos.length
+            : (index - 1 + photos.length) % photos.length;
+        return photos[nextIdx].id;
+      });
+    },
+    [photos]
+  );
 
-  const handleSubmitReflection = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedMessage = messageInput.trim();
-    if (!trimmedMessage) return;
+  const handlePrevLightbox = useCallback(
+    () => handleLightboxNav('prev'),
+    [handleLightboxNav]
+  );
 
-    const newNote: ReflectionNote = {
-      id: `note-${Date.now()}`,
-      author: authorInput.trim() || t.guestbook.defaultAuthor,
-      message: trimmedMessage,
-      createdAt: t.guestbook.newEntryTime,
-    };
+  const handleNextLightbox = useCallback(
+    () => handleLightboxNav('next'),
+    [handleLightboxNav]
+  );
 
-    setReflections((prev) => [newNote, ...prev]);
-    setAuthorInput('');
-    setMessageInput('');
-    setFormSavedNotice(true);
-    window.setTimeout(() => setFormSavedNotice(false), 3000);
-  };
-
-  const handleSelectLanguage = (nextLang: Language) => {
-    setLang(nextLang);
+  const handleSelectLanguage = useCallback((nextLang: Language) => {
+    setRequestedLang(nextLang);
     setLangMenuOpen(false);
-  };
+  }, []);
 
   const heroGroupPhoto = photos[0];
 
   return (
-    <div className="min-h-screen flex flex-col codex-parchment-bg text-[#1C1915] overflow-x-clip">
+    <div className="min-h-screen flex flex-col text-[#1C1915] overflow-x-clip">
       {/* TOP BAR */}
-      <header className="sticky top-0 z-40 bg-[#EFE8D8]/95 backdrop-blur-sm border-b border-[#B7AA92]">
+      <header className="sticky top-0 z-40 bg-[#EFE8D8] border-b border-[#B7AA92]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Zone 1: Brand Mark */}
           <a
@@ -288,6 +708,8 @@ export default function App() {
             <img
               src={OFFICIAL_ASSETS.siteLogoBlack}
               alt="PRIZE FOR DICE | DOCUMENTARY"
+              decoding="async"
+              fetchPriority="high"
               className="h-8 sm:h-11 lg:h-12 w-auto max-w-[165px] sm:max-w-none object-contain block"
             />
           </a>
@@ -385,7 +807,7 @@ export default function App() {
               >
                 <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="font-archive-mono uppercase tracking-wider text-[11px]">
-                  {lang}
+                  {requestedLang}
                 </span>
                 <ChevronDown
                   className={`w-3 h-3 transition-transform duration-150 ${
@@ -406,7 +828,7 @@ export default function App() {
                   </div>
                   <div className="py-1">
                     {LANGUAGE_OPTIONS.map((option) => {
-                      const isActive = lang === option.code;
+                      const isActive = requestedLang === option.code;
                       return (
                         <button
                           key={option.code}
@@ -513,18 +935,27 @@ export default function App() {
           aria-hidden="true"
         >
           <div
-            className="h-full bg-[#7A241A] transition-transform duration-150 origin-left"
-            style={{ transform: `scaleX(${scrollProgress})` }}
+            ref={progressBarRef}
+            className="h-full bg-[#7A241A] origin-left will-change-transform"
+            style={{ transform: 'scaleX(0)' }}
           />
         </div>
       </header>
 
       <main className="flex-1">
         {activePage === 'song-meanings' ? (
-          <SongMeaningsPage
-            lang={lang}
-            onBackToCodex={() => openCodexSection('prologue')}
-          />
+          <Suspense
+            fallback={
+              <div className="py-24 text-center font-archive-mono text-xs text-[#5E5446]">
+                PRIZE FOR DICE | DOCUMENTARY
+              </div>
+            }
+          >
+            <SongMeaningsPage
+              lang={lang}
+              onBackToCodex={() => openCodexSection('prologue')}
+            />
+          </Suspense>
         ) : (
           <>
             {/* DIVISION 1: CODEX COVER FOLIO & PROLOGUE */}
@@ -552,6 +983,7 @@ export default function App() {
                     <img
                       src={OFFICIAL_ASSETS.siteLogoBlack}
                       alt="PRIZE FOR DICE | DOCUMENTARY"
+                      decoding="async"
                       className="h-11 sm:h-20 lg:h-24 w-auto self-start block"
                     />
                     <p className="font-archive-mono text-xs text-[#5E5446]">
@@ -587,6 +1019,7 @@ export default function App() {
                                 src={OFFICIAL_ASSETS.diceLogo}
                                 alt={t.prologue.sealOriginalAlt}
                                 referrerPolicy="no-referrer"
+                                decoding="async"
                                 className="w-full h-full object-contain"
                               />
                             </div>
@@ -601,6 +1034,7 @@ export default function App() {
                                 src={OFFICIAL_ASSETS.diceLogoNew}
                                 alt={t.prologue.sealNewAlt}
                                 referrerPolicy="no-referrer"
+                                decoding="async"
                                 className="w-full h-full object-contain"
                               />
                             </div>
@@ -615,6 +1049,7 @@ export default function App() {
                                 src={OFFICIAL_ASSETS.prizeLogo}
                                 alt={t.prologue.sealPrizeAlt}
                                 referrerPolicy="no-referrer"
+                                decoding="async"
                                 className="w-full h-full object-contain"
                               />
                             </div>
@@ -652,7 +1087,7 @@ export default function App() {
                         photo={heroGroupPhoto}
                         lang={lang}
                         priority
-                        onInspect={(p) => setLightboxPhotoId(p.id)}
+                        onInspect={handleInspectPhoto}
                       />
                     </div>
                   </div>
@@ -761,197 +1196,14 @@ export default function App() {
             />
 
             {/* DIVISION 2: THE 6 CHAPTERS AS CODEX LEAVES */}
-            <section
-              id="chronicle"
-              aria-label={t.chronicle.sectionAria}
-              className="scroll-mt-20 max-w-[1160px] mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-24"
-            >
-              <CodexFolioHeader
-                folioCode={t.chronicle.folioCode}
-                sectionTag={t.chronicle.sectionTag}
-                title={t.chronicle.title}
-                subtitle={t.chronicle.subtitle}
-              />
-
-              <div className="mt-8 sm:mt-12 space-y-10 sm:space-y-12">
-                {chapters.map((chapter, chapterIdx) => {
-                  const chapterPhotos = (chapter.photoIds ?? [])
-                    .map((id) => photos.find((p) => p.id === id))
-                    .filter((p): p is (typeof photos)[number] => Boolean(p));
-
-                  const photoSplit = Math.ceil(chapterPhotos.length / 2);
-
-                  return (
-                    <React.Fragment key={chapter.id}>
-                      {chapterIdx > 0 && (
-                        <CodexChapterDivider
-                          face={chapter.face}
-                          label={`${t.chronicle.dividerPrefix} ${chapter.thaiNumeral}`}
-                        />
-                      )}
-
-                      <article
-                        id={chapter.id}
-                        className="scroll-mt-24 codex-folio-leaf p-4 sm:p-10 lg:p-12"
-                      >
-                        {/* Running Leaf Header */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pb-4 border-b border-[#D8CEB9] text-xs text-[#5E5446]">
-                          <div className="flex items-center gap-2.5 sm:gap-3">
-                            <DiePipIcon
-                              face={chapter.face}
-                              size={20}
-                              variant="cinnabar"
-                            />
-                            <span className="font-medium text-[#7A241A]">
-                              {chapter.kicker}
-                            </span>
-                          </div>
-                          <span className="font-archive-mono text-[11px]">
-                            {t.chronicle.folioLeafPrefix} {chapter.thaiNumeral}{' '}
-                            · {chapter.location}
-                          </span>
-                        </div>
-
-                        <div className="mt-5 sm:mt-6 max-w-3xl pb-5 sm:pb-6 border-b border-[#E5DEC9]">
-                          <h3 className="font-codex-display text-xl sm:text-3xl font-medium leading-[1.35] text-[#1C1915] text-balance">
-                            {chapter.title}
-                          </h3>
-                          <p className="mt-2 text-sm sm:text-lg text-[#524C42]">
-                            {chapter.subtitle}
-                          </p>
-                        </div>
-
-                        <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                          <div className="lg:col-span-8 space-y-5 sm:space-y-6">
-                            {chapter.paragraphs.map((para, idx) => (
-                              <p
-                                key={idx}
-                                className={`text-[15px] sm:text-[17px] leading-[1.88] sm:leading-[1.92] text-[#24201B] max-w-[64ch] whitespace-pre-line ${
-                                  idx === 0
-                                    ? 'first-letter:font-codex-display first-letter:text-[1.48em] first-letter:font-medium first-letter:leading-none first-letter:text-[#7A241A]'
-                                    : ''
-                                }`}
-                              >
-                                {para}
-                              </p>
-                            ))}
-
-                            {chapter.id === 'chapter-3' && (
-                              <div className="pt-1">
-                                <button
-                                  type="button"
-                                  onClick={openSongMeaningsPage}
-                                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] text-xs sm:text-sm font-normal border border-[#7A241A] bg-[#7A241A] text-[#F4EFE6] hover:bg-[#5E1B13] transition-colors cursor-pointer whitespace-nowrap"
-                                >
-                                  <span>{t.chronicle.clickToViewSongMeanings}</span>
-                                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                                </button>
-                              </div>
-                            )}
-
-                            {chapter.id === 'chapter-4' && (
-                              <MembersRosterBoard lang={lang} />
-                            )}
-
-                            {chapterPhotos.length === 1 && (
-                              <div className="pt-3 sm:pt-4">
-                                <DocumentaryImage
-                                  photo={chapterPhotos[0]}
-                                  lang={lang}
-                                  onInspect={(p) => setLightboxPhotoId(p.id)}
-                                />
-                              </div>
-                            )}
-
-                            {chapterPhotos.length === 3 && (
-                              <div className="pt-3 sm:pt-4 grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
-                                {chapterPhotos.map((photo) => (
-                                  <DocumentaryImage
-                                    key={photo.id}
-                                    photo={photo}
-                                    lang={lang}
-                                    onInspect={(p) => setLightboxPhotoId(p.id)}
-                                  />
-                                ))}
-                              </div>
-                            )}
-
-                            {chapterPhotos.length > 1 &&
-                              chapterPhotos.length !== 3 && (
-                                <div className="pt-3 sm:pt-4 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-                                  {[
-                                    chapterPhotos.slice(0, photoSplit),
-                                    chapterPhotos.slice(photoSplit),
-                                  ]
-                                    .filter((col) => col.length > 0)
-                                    .map((colPhotos, colIdx) => (
-                                      <div key={colIdx} className="space-y-6">
-                                        {colPhotos.map((photo) => (
-                                          <DocumentaryImage
-                                            key={photo.id}
-                                            photo={photo}
-                                            lang={lang}
-                                            onInspect={(p) =>
-                                              setLightboxPhotoId(p.id)
-                                            }
-                                          />
-                                        ))}
-                                      </div>
-                                    ))}
-                                </div>
-                              )}
-                          </div>
-
-                          {/* Classical Marginalia Gloss */}
-                          <aside className="lg:col-span-4 lg:sticky lg:top-24">
-                            <div className="p-4 sm:p-5 border border-[#B7AA92] bg-[#EFE8D8]/75">
-                              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#CFC4AE]">
-                                <span className="font-archive-mono text-[11px] font-medium text-[#7A241A]">
-                                  {t.chronicle.marginaliaPrefix} ·{' '}
-                                  {chapter.marginNote.code}
-                                </span>
-                                <DiePipIcon
-                                  face={chapter.face}
-                                  size={15}
-                                  variant="ink"
-                                />
-                              </div>
-                              <h4 className="mt-3 text-sm font-medium text-[#1C1915]">
-                                {chapter.marginNote.label}
-                              </h4>
-                              <p className="mt-2 text-[13px] leading-[1.82] text-[#453F35]">
-                                {chapter.marginNote.body}
-                              </p>
-
-                              {chapter.face < 6 && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleJumpToFace(
-                                      (chapter.face + 1) as DieFace
-                                    )
-                                  }
-                                  className="mt-4 pt-3 border-t border-[#CFC4AE] w-full min-h-[40px] text-left text-xs font-medium text-[#7A241A] hover:underline underline-offset-4 cursor-pointer flex items-center justify-between"
-                                >
-                                  <span>
-                                    {t.chronicle.readNextPrefix}{' '}
-                                    {chapter.face + 1}
-                                  </span>
-                                  <ArrowDown
-                                    className="w-3.5 h-3.5"
-                                    aria-hidden="true"
-                                  />
-                                </button>
-                              )}
-                            </div>
-                          </aside>
-                        </div>
-                      </article>
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </section>
+            <ChronicleChaptersSection
+              lang={lang}
+              chapters={chapters}
+              photos={photos}
+              onOpenSongMeanings={openSongMeaningsPage}
+              onInspectPhoto={handleInspectPhoto}
+              onJumpToFace={handleJumpToFace}
+            />
 
             {/* DIVISION 4: SINGLES CATALOG ONLY */}
             <SinglesCatalogSection
@@ -966,218 +1218,14 @@ export default function App() {
             <ConcertsAndStagesSection lang={lang} />
 
             {/* DIVISION 7: PHOTOGRAPHIC PLATES (DARK ARCHIVAL FOLIO WITH WHITE LOGO) */}
-            <section
-              id="gallery"
-              aria-label={t.gallery.sectionAria}
-              className="scroll-mt-20 bg-[#191714] text-[#EAE3D5] border-y border-[#38332B] py-12 sm:py-16 lg:py-24"
-            >
-              <div className="max-w-[1160px] mx-auto px-4 sm:px-6">
-                <div className="pb-6 border-b border-[#4B443A]">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-5 mb-6 border-b border-[#342F28]">
-                    <img
-                      src={OFFICIAL_ASSETS.siteLogoWhite}
-                      alt="PRIZE FOR DICE | DOCUMENTARY"
-                      className="h-10 sm:h-14 lg:h-16 w-auto self-start block"
-                    />
-                    <span className="font-archive-mono text-[11px] text-[#BEB6A6]">
-                      {t.gallery.folioCode}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
-                    <div>
-                      <p className="text-xs font-medium tracking-wider text-[#D8A66D]">
-                        {t.gallery.sectionTag}
-                      </p>
-                      <h2 className="mt-2 font-codex-display text-2xl sm:text-3xl font-medium text-[#F4EFE6] text-balance">
-                        {t.gallery.title}
-                      </h2>
-                    </div>
-
-                    <div
-                      role="tablist"
-                      aria-label={t.gallery.filterAria}
-                      className="flex flex-wrap items-center gap-1 p-1 bg-[#24211C] border border-[#3E3830] shrink-0 self-start lg:self-auto max-w-full"
-                    >
-                      {[
-                        { id: 'all', label: t.gallery.tabs.all },
-                        { id: 'official', label: t.gallery.tabs.official },
-                        { id: 'identity', label: t.gallery.tabs.identity },
-                        { id: 'concert', label: t.gallery.tabs.concert },
-                      ].map((tab) => {
-                        const active = photoFilter === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={active}
-                            onClick={() =>
-                              setPhotoFilter(
-                                tab.id as
-                                  | 'all'
-                                  | 'official'
-                                  | 'identity'
-                                  | 'concert'
-                              )
-                            }
-                            className={`px-3 sm:px-3.5 py-2 min-h-[38px] sm:min-h-0 text-xs font-normal transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums ${
-                              active
-                                ? 'bg-[#F4EFE6] text-[#191714]'
-                                : 'text-[#BEB6A6] hover:text-[#F4EFE6]'
-                            }`}
-                          >
-                            {tab.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 items-start">
-                  {[
-                    filteredPhotos.slice(
-                      0,
-                      Math.ceil(filteredPhotos.length / 2)
-                    ),
-                    filteredPhotos.slice(Math.ceil(filteredPhotos.length / 2)),
-                  ]
-                    .filter((col) => col.length > 0)
-                    .map((columnPhotos, colIdx) => (
-                      <div key={colIdx} className="space-y-8 sm:space-y-10">
-                        {columnPhotos.map((photo) => (
-                          <div key={photo.id}>
-                            <div className="mb-2.5 flex items-center justify-between font-archive-mono text-[11px] text-[#9E9586]">
-                              <span>
-                                {photo.frameNumber} · {photo.categoryLabel}
-                              </span>
-                              <span>
-                                {t.gallery.chapterRefPrefix} {photo.faceRef}
-                              </span>
-                            </div>
-                            <DocumentaryImage
-                              photo={photo}
-                              lang={lang}
-                              darkSurface
-                              onInspect={(p) => setLightboxPhotoId(p.id)}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                </div>
-              </div>
-            </section>
+            <GallerySection
+              lang={lang}
+              photos={photos}
+              onInspectPhoto={handleInspectPhoto}
+            />
 
             {/* DIVISION 8: READER GUESTBOOK */}
-            <section
-              id="guestbook"
-              aria-label={t.guestbook.sectionAria}
-              className="scroll-mt-20 max-w-[1160px] mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20"
-            >
-              <CodexFolioHeader
-                folioCode={t.guestbook.folioCode}
-                sectionTag={t.guestbook.sectionTag}
-                title={t.guestbook.title}
-              />
-
-              <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
-                <div className="lg:col-span-5">
-                  <form
-                    onSubmit={handleSubmitReflection}
-                    className="codex-folio-leaf p-5 sm:p-6 space-y-4"
-                  >
-                    <div>
-                      <label
-                        htmlFor="reflection-author"
-                        className="block text-xs font-medium text-[#3E3931] mb-1.5"
-                      >
-                        {t.guestbook.authorLabel}
-                      </label>
-                      <input
-                        id="reflection-author"
-                        type="text"
-                        value={authorInput}
-                        onChange={(e) => setAuthorInput(e.target.value)}
-                        placeholder={t.guestbook.authorPlaceholder}
-                        maxLength={60}
-                        className="w-full px-3.5 py-2.5 text-sm bg-[#EFE8D8]/70 border border-[#B7AA92] focus:outline-none focus:border-[#7A241A]"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="reflection-message"
-                        className="block text-xs font-medium text-[#3E3931] mb-1.5"
-                      >
-                        {t.guestbook.messageLabel}
-                      </label>
-                      <textarea
-                        id="reflection-message"
-                        rows={4}
-                        required
-                        value={messageInput}
-                        onChange={(e) => setMessageInput(e.target.value)}
-                        placeholder={t.guestbook.messagePlaceholder}
-                        maxLength={320}
-                        className="w-full px-3.5 py-2.5 text-sm bg-[#EFE8D8]/70 border border-[#B7AA92] focus:outline-none focus:border-[#7A241A] resize-y"
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-4 pt-1">
-                      <button
-                        type="submit"
-                        className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] text-sm font-normal bg-[#1C1915] text-[#F4EFE6] hover:bg-[#7A241A] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        {t.guestbook.submitBtn}
-                      </button>
-
-                      {formSavedNotice && (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7A241A]">
-                          <Check className="w-4 h-4" aria-hidden="true" />
-                          <span>{t.guestbook.savedNotice}</span>
-                        </span>
-                      )}
-                    </div>
-                  </form>
-                </div>
-
-                <div className="lg:col-span-7 codex-folio-leaf p-5 sm:p-8">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#C9C0AE]">
-                    <span className="text-xs font-medium text-[#3E3931]">
-                      {t.guestbook.entriesHeadingPrefix} ({reflections.length})
-                    </span>
-                    <span className="font-archive-mono text-[11px] text-[#736C60]">
-                      {t.guestbook.newestTop}
-                    </span>
-                  </div>
-
-                  {reflections.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-[#685F51]">
-                      {t.guestbook.emptyState}
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-[#D8CEB9]">
-                      {reflections.map((note) => (
-                        <div key={note.id} className="py-5 last:pb-0">
-                          <div className="flex items-center gap-2 text-xs text-[#5E574B]">
-                            <span className="font-medium text-[#1C1915]">
-                              {note.author}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span>{note.createdAt}</span>
-                          </div>
-                          <p className="mt-2 text-sm leading-relaxed text-[#24201B]">
-                            {note.message}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
+            <GuestbookSection lang={lang} />
           </>
         )}
       </main>
@@ -1190,6 +1238,8 @@ export default function App() {
               <img
                 src={OFFICIAL_ASSETS.siteLogoBlack}
                 alt="PRIZE FOR DICE | DOCUMENTARY"
+                loading="lazy"
+                decoding="async"
                 className="h-12 sm:h-16 w-auto block"
               />
               <p className="mt-4 text-xs leading-relaxed text-[#524C42]">
@@ -1336,13 +1386,17 @@ export default function App() {
         </div>
       </footer>
 
-      <LightboxModal
-        photo={lightboxPhoto}
-        lang={lang}
-        onClose={() => setLightboxPhotoId(null)}
-        onPrev={() => handleLightboxNav('prev')}
-        onNext={() => handleLightboxNav('next')}
-      />
+      {lightboxPhoto && (
+        <Suspense fallback={null}>
+          <LightboxModal
+            photo={lightboxPhoto}
+            lang={lang}
+            onClose={handleCloseLightbox}
+            onPrev={handlePrevLightbox}
+            onNext={handleNextLightbox}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

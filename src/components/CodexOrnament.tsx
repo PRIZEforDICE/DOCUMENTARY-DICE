@@ -7,10 +7,8 @@ interface CodexChapterDividerProps {
   face?: DieFace;
 }
 
-export const CodexChapterDivider: React.FC<CodexChapterDividerProps> = ({
-  label,
-  face,
-}) => {
+export const CodexChapterDivider: React.FC<CodexChapterDividerProps> =
+  React.memo(({ label, face }) => {
   return (
     <div
       className="flex items-center justify-center gap-4 py-2 select-none"
@@ -42,7 +40,7 @@ export const CodexChapterDivider: React.FC<CodexChapterDividerProps> = ({
       </div>
     </div>
   );
-};
+});
 
 interface CodexFolioHeaderProps {
   folioCode: string;
@@ -52,13 +50,8 @@ interface CodexFolioHeaderProps {
   action?: React.ReactNode;
 }
 
-export const CodexFolioHeader: React.FC<CodexFolioHeaderProps> = ({
-  folioCode,
-  sectionTag,
-  title,
-  subtitle,
-  action,
-}) => {
+export const CodexFolioHeader: React.FC<CodexFolioHeaderProps> = React.memo(
+  ({ folioCode, sectionTag, title, subtitle, action }) => {
   return (
     <div className="pb-5 codex-double-rule">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#D8CEB9] text-xs">
@@ -85,4 +78,4 @@ export const CodexFolioHeader: React.FC<CodexFolioHeaderProps> = ({
       </div>
     </div>
   );
-};
+});

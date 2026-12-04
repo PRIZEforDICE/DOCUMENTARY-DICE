@@ -12,13 +12,8 @@ interface LightboxModalProps {
   onNext: () => void;
 }
 
-export const LightboxModal: React.FC<LightboxModalProps> = ({
-  photo,
-  lang = 'th',
-  onClose,
-  onPrev,
-  onNext,
-}) => {
+export const LightboxModal: React.FC<LightboxModalProps> = React.memo(
+  ({ photo, lang = 'th', onClose, onPrev, onNext }) => {
   const t = UI_COPY[lang].lightbox;
 
   useEffect(() => {
@@ -88,6 +83,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                 src={photo.src}
                 alt={photo.alt}
                 referrerPolicy="no-referrer"
+                decoding="async"
                 className="max-h-[56vh] sm:max-h-[66vh] w-auto object-contain"
               />
             </div>
@@ -170,4 +166,4 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
       </div>
     </div>
   );
-};
+});

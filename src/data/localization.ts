@@ -22,12 +22,6 @@ import {
   LocaleDataOverrides,
   UiStrings,
 } from './locales/types';
-import { ZH_LOCALE } from './locales/zh';
-import { JA_LOCALE } from './locales/ja';
-import { KO_LOCALE } from './locales/ko';
-import { ID_LOCALE } from './locales/id';
-import { VI_LOCALE } from './locales/vi';
-import { MS_LOCALE } from './locales/ms';
 
 export type { Language, LocaleDataOverrides, UiStrings };
 export { LANGUAGE_OPTIONS };
@@ -1167,26 +1161,58 @@ const EN_LOCALE: LocaleDataOverrides = {
   songMeanings: EN_SONG_MEANINGS_OVERRIDES,
 };
 
-const LOCALE_BUNDLES: Partial<Record<Language, LocaleDataOverrides>> = {
-  en: EN_LOCALE,
-  zh: ZH_LOCALE,
-  ja: JA_LOCALE,
-  ko: KO_LOCALE,
-  id: ID_LOCALE,
-  vi: VI_LOCALE,
-  ms: MS_LOCALE,
+const LOCALE_LOADERS: Partial<
+  Record<Language, () => Promise<LocaleDataOverrides>>
+> = {
+  zh: () => import('./locales/zh').then((m) => m.ZH_LOCALE),
+  ja: () => import('./locales/ja').then((m) => m.JA_LOCALE),
+  ko: () => import('./locales/ko').then((m) => m.KO_LOCALE),
+  id: () => import('./locales/id').then((m) => m.ID_LOCALE),
+  vi: () => import('./locales/vi').then((m) => m.VI_LOCALE),
+  ms: () => import('./locales/ms').then((m) => m.MS_LOCALE),
 };
 
-export const UI_COPY: Record<Language, UiStrings> = {
+const LOCALE_BUNDLES: Partial<Record<Language, LocaleDataOverrides>> = {
+  en: EN_LOCALE,
+};
+
+const LOCALE_PROMISES: Partial<
+  Record<Language, Promise<LocaleDataOverrides | undefined>>
+> = {};
+
+export function isLocaleLoaded(lang: Language): boolean {
+  return lang === 'th' || Boolean(LOCALE_BUNDLES[lang]);
+}
+
+export async function ensureLocaleLoaded(lang: Language): Promise<void> {
+  if (isLocaleLoaded(lang)) return;
+  const loader = LOCALE_LOADERS[lang];
+  if (!loader) return;
+  if (!LOCALE_PROMISES[lang]) {
+    LOCALE_PROMISES[lang] = loader()
+      .then((bundle) => {
+        LOCALE_BUNDLES[lang] = bundle;
+        return bundle;
+      })
+      .catch(() => undefined);
+  }
+  await LOCALE_PROMISES[lang];
+}
+
+const BASE_UI_COPY: Partial<Record<Language, UiStrings>> = {
   th: TH_UI,
   en: EN_LOCALE.ui,
-  zh: ZH_LOCALE.ui,
-  ja: JA_LOCALE.ui,
-  ko: KO_LOCALE.ui,
-  id: ID_LOCALE.ui,
-  vi: VI_LOCALE.ui,
-  ms: MS_LOCALE.ui,
 };
+
+export const UI_COPY: Record<Language, UiStrings> = new Proxy(
+  BASE_UI_COPY as Record<Language, UiStrings>,
+  {
+    get(_target, prop: string) {
+      if (prop === 'th') return TH_UI;
+      return LOCALE_BUNDLES[prop as Language]?.ui ?? TH_UI;
+    },
+  }
+);
 
 export function getDiceMembers(lang: Language): DiceMember[] {
   const bundle = LOCALE_BUNDLES[lang];

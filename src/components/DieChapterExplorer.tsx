@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { DieFace, DocumentaryChapter } from '../data/documentaryData';
 import {
   getDocumentaryChapters,
@@ -13,13 +13,10 @@ interface CodexChapterIndexProps {
   onSelectChapter: (chapter: DocumentaryChapter) => void;
 }
 
-export const CodexChapterIndex: React.FC<CodexChapterIndexProps> = ({
-  lang,
-  activeFace,
-  onSelectChapter,
-}) => {
-  const t = UI_COPY[lang].chapterIndex;
-  const chapters = getDocumentaryChapters(lang);
+export const CodexChapterIndex: React.FC<CodexChapterIndexProps> = React.memo(
+  ({ lang, activeFace, onSelectChapter }) => {
+    const t = UI_COPY[lang].chapterIndex;
+    const chapters = useMemo(() => getDocumentaryChapters(lang), [lang]);
 
   return (
     <nav
@@ -83,4 +80,4 @@ export const CodexChapterIndex: React.FC<CodexChapterIndexProps> = ({
       </div>
     </nav>
   );
-};
+});
